@@ -1,0 +1,239 @@
+---
+title: CLI Overview
+description: Command-line interface for nanobot personal AI assistant
+---
+
+## Introduction
+
+The nanobot CLI provides a complete command-line interface for managing your personal AI assistant. The CLI supports interactive chat, background gateway services, channel management, and configuration.
+
+## Installation
+
+Install nanobot via pip:
+
+```bash
+pip install nanobot
+```
+
+Verify installation:
+
+```bash
+nanobot --version
+```
+
+```
+🐈 nanobot v0.1.4.post3
+```
+
+## Quick Start
+
+### 1. Initialize Configuration
+
+Create the default configuration and workspace:
+
+```bash
+nanobot onboard
+```
+
+### 2. Configure API Key
+
+Edit `~/.nanobot/config.json` and add your API key:
+
+```json
+{
+  "providers": {
+    "openrouter": {
+      "api_key": "your-api-key-here"
+    }
+  }
+}
+```
+
+### 3. Chat with the Agent
+
+Single message:
+
+```bash
+nanobot agent -m "Hello, what can you do?"
+```
+
+Interactive mode:
+
+```bash
+nanobot agent
+```
+
+## Command Structure
+
+The CLI follows this pattern:
+
+```bash
+nanobot [COMMAND] [OPTIONS]
+```
+
+## Available Commands
+
+<CardGroup cols={2}>
+  <Card title="agent" icon="robot" href="/api/cli/agent">
+    Interactive chat with the AI agent
+  </Card>
+  
+  <Card title="gateway" icon="tower-broadcast" href="/api/cli/gateway">
+    Start the background gateway service
+  </Card>
+  
+  <Card title="onboard" icon="rocket" href="/api/cli/onboard">
+    Initialize configuration and workspace
+  </Card>
+  
+  <Card title="status" icon="circle-info" href="/api/cli/status">
+    Show system status and configuration
+  </Card>
+  
+  <Card title="channels" icon="comments" href="/api/cli/channels">
+    Manage chat channels (WhatsApp, Telegram, etc.)
+  </Card>
+  
+  <Card title="provider" icon="key" href="/api/cli/provider">
+    Authenticate with OAuth providers
+  </Card>
+</CardGroup>
+
+## Global Options
+
+<ParamField path="--version" type="flag">
+  Display the nanobot version and exit
+  
+  ```bash
+  nanobot --version
+  ```
+</ParamField>
+
+<ParamField path="--help" type="flag">
+  Show help message for any command
+  
+  ```bash
+  nanobot --help
+  nanobot agent --help
+  ```
+</ParamField>
+
+## Configuration Files
+
+### Config Location
+
+- **Config file**: `~/.nanobot/config.json`
+- **Workspace**: `~/.nanobot/workspace/`
+- **History**: `~/.nanobot/history/cli_history`
+- **Cron jobs**: `~/.nanobot/cron/jobs.json`
+
+### Workspace Structure
+
+```
+~/.nanobot/
+├── config.json          # Main configuration
+├── workspace/           # Agent workspace
+│   ├── sessions/        # Chat sessions
+│   └── memory/          # Agent memory
+├── history/             # CLI history
+├── cron/               # Scheduled jobs
+└── bridge/             # WhatsApp bridge (if used)
+```
+
+## Exit Codes
+
+The CLI uses standard exit codes:
+
+- **0**: Success
+- **1**: Error (configuration, authentication, runtime)
+- **130**: Interrupted by user (Ctrl+C)
+
+## Environment Variables
+
+<ParamField path="BRIDGE_TOKEN" type="string">
+  Authentication token for WhatsApp bridge (optional)
+</ParamField>
+
+## Error Handling
+
+### Common Errors
+
+**No API key configured**:
+```
+[red]Error: No API key configured.[/red]
+Set one in ~/.nanobot/config.json under providers section
+```
+
+**Configuration not found**:
+```bash
+nanobot onboard  # Initialize configuration
+```
+
+**npm not found** (for channels):
+```
+[red]npm not found. Please install Node.js >= 18.[/red]
+```
+
+## Interactive Mode
+
+In interactive mode, the CLI provides:
+
+- **Multiline paste** (bracketed paste mode)
+- **Command history** (up/down arrows)
+- **Tab completion** (context-aware)
+- **Clean display** (no terminal artifacts)
+
+### Exit Commands
+
+Any of these commands will exit interactive mode:
+
+- `exit`
+- `quit`
+- `/exit`
+- `/quit`
+- `:q`
+- `Ctrl+C`
+- `Ctrl+D`
+
+## Signal Handling
+
+The CLI handles these signals gracefully:
+
+- **SIGINT** (Ctrl+C): Clean shutdown
+- **SIGTERM**: Clean shutdown
+- **SIGHUP**: Clean shutdown
+- **SIGPIPE**: Ignored (prevents crash on broken pipes)
+
+## Logging
+
+Enable debug logging for troubleshooting:
+
+```bash
+nanobot agent --logs -m "Debug message"
+```
+
+For the gateway service:
+
+```bash
+nanobot gateway --verbose
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Agent Command" href="/api/cli/agent">
+    Learn about interactive chat and options
+  </Card>
+  
+  <Card title="Gateway Service" href="/api/cli/gateway">
+    Set up background service for channels
+  </Card>
+  
+  <Card title="Configuration" href="/configuration/overview">
+    Customize agent behavior and settings
+  </Card>
+  
+  <Card title="Channels" href="/channels/overview">
+    Connect WhatsApp, Telegram, and more
+  </Card>
+</CardGroup>

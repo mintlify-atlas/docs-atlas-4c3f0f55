@@ -1,0 +1,294 @@
+---
+title: Configuration Schema
+description: Complete reference for nanobot configuration schema and Pydantic models
+---
+
+## Overview
+
+The nanobot configuration system is built on Pydantic, providing type-safe configuration with automatic validation. All configuration models support both `camelCase` and `snake_case` keys, making them flexible for different configuration formats.
+
+## Root Configuration
+
+### Config
+
+The root configuration object for nanobot.
+
+<ParamField path="agents" type="AgentsConfig">
+  Agent configuration settings. See [AgentsConfig](#agentsconfig).
+</ParamField>
+
+<ParamField path="channels" type="ChannelsConfig">
+  Chat channel configuration. See [ChannelsConfig](#channelsconfig).
+</ParamField>
+
+<ParamField path="providers" type="ProvidersConfig">
+  LLM provider configuration. See [providers documentation](/api/config/providers).
+</ParamField>
+
+<ParamField path="gateway" type="GatewayConfig">
+  Gateway/server configuration. See [GatewayConfig](#gatewayconfig).
+</ParamField>
+
+<ParamField path="tools" type="ToolsConfig">
+  Tools configuration. See [ToolsConfig](#toolsconfig).
+</ParamField>
+
+### Environment Variables
+
+All configuration can be set via environment variables using the prefix `NANOBOT_` with double underscores for nesting:
+
+```bash
+NANOBOT_AGENTS__DEFAULTS__MODEL=anthropic/claude-opus-4-5
+NANOBOT_CHANNELS__TELEGRAM__ENABLED=true
+NANOBOT_CHANNELS__TELEGRAM__TOKEN=your_token_here
+```
+
+## Agent Configuration
+
+### AgentsConfig
+
+<ParamField path="defaults" type="AgentDefaults" default="AgentDefaults()">
+  Default agent configuration settings.
+</ParamField>
+
+### AgentDefaults
+
+Default settings applied to all agents.
+
+<ParamField path="workspace" type="str" default="~/.nanobot/workspace">
+  Default workspace directory for agent operations.
+</ParamField>
+
+<ParamField path="model" type="str" default="anthropic/claude-opus-4-5">
+  Default LLM model to use. Can include provider prefix (e.g., `anthropic/claude-opus-4-5`, `openai/gpt-4`).
+</ParamField>
+
+<ParamField path="provider" type="str" default="auto">
+  Provider name (e.g., `anthropic`, `openrouter`) or `auto` for automatic detection based on model name.
+</ParamField>
+
+<ParamField path="maxTokens" type="int" default="8192">
+  Maximum tokens for model responses.
+</ParamField>
+
+<ParamField path="temperature" type="float" default="0.1">
+  Sampling temperature for model responses (0.0-2.0).
+</ParamField>
+
+<ParamField path="maxToolIterations" type="int" default="40">
+  Maximum number of tool call iterations per conversation turn.
+</ParamField>
+
+<ParamField path="memoryWindow" type="int" default="100">
+  Number of recent messages to keep in conversation memory.
+</ParamField>
+
+<ParamField path="reasoningEffort" type="str | null" default="null">
+  Enables LLM thinking mode. Options: `low`, `medium`, `high`, or `null` to disable.
+</ParamField>
+
+## Gateway Configuration
+
+### GatewayConfig
+
+HTTP server and gateway settings.
+
+<ParamField path="host" type="str" default="0.0.0.0">
+  Host address to bind the server to.
+</ParamField>
+
+<ParamField path="port" type="int" default="18790">
+  Port number for the gateway server.
+</ParamField>
+
+<ParamField path="heartbeat" type="HeartbeatConfig" default="HeartbeatConfig()">
+  Heartbeat service configuration.
+</ParamField>
+
+### HeartbeatConfig
+
+<ParamField path="enabled" type="bool" default="true">
+  Enable heartbeat monitoring service.
+</ParamField>
+
+<ParamField path="intervalS" type="int" default="1800">
+  Heartbeat interval in seconds (default: 30 minutes).
+</ParamField>
+
+## Tools Configuration
+
+### ToolsConfig
+
+Configuration for agent tools and capabilities.
+
+<ParamField path="web" type="WebToolsConfig" default="WebToolsConfig()">
+  Web-related tools configuration.
+</ParamField>
+
+<ParamField path="exec" type="ExecToolConfig" default="ExecToolConfig()">
+  Shell execution tool configuration.
+</ParamField>
+
+<ParamField path="restrictToWorkspace" type="bool" default="false">
+  If `true`, restrict all tool file access to the workspace directory only.
+</ParamField>
+
+<ParamField path="mcpServers" type="dict[str, MCPServerConfig]" default="{}">
+  MCP (Model Context Protocol) server configurations. Keys are server names.
+</ParamField>
+
+### WebToolsConfig
+
+<ParamField path="proxy" type="str | null" default="null">
+  HTTP/SOCKS5 proxy URL for web tools (e.g., `http://127.0.0.1:7890` or `socks5://127.0.0.1:1080`).
+</ParamField>
+
+<ParamField path="search" type="WebSearchConfig" default="WebSearchConfig()">
+  Web search configuration.
+</ParamField>
+
+### WebSearchConfig
+
+<ParamField path="apiKey" type="str" default="">
+  Brave Search API key for web search functionality.
+</ParamField>
+
+<ParamField path="maxResults" type="int" default="5">
+  Maximum number of search results to return.
+</ParamField>
+
+### ExecToolConfig
+
+<ParamField path="timeout" type="int" default="60">
+  Command execution timeout in seconds.
+</ParamField>
+
+<ParamField path="pathAppend" type="str" default="">
+  Additional paths to append to PATH environment variable during execution.
+</ParamField>
+
+### MCPServerConfig
+
+Configuration for MCP (Model Context Protocol) server connections.
+
+<ParamField path="type" type="'stdio' | 'sse' | 'streamableHttp' | null" default="null">
+  Connection type. Auto-detected if omitted.
+</ParamField>
+
+<ParamField path="command" type="str" default="">
+  Command to run for stdio connections (e.g., `npx`).
+</ParamField>
+
+<ParamField path="args" type="list[str]" default="[]">
+  Command-line arguments for stdio connections.
+</ParamField>
+
+<ParamField path="env" type="dict[str, str]" default="{}">
+  Extra environment variables for stdio connections.
+</ParamField>
+
+<ParamField path="url" type="str" default="">
+  Endpoint URL for HTTP/SSE connections.
+</ParamField>
+
+<ParamField path="headers" type="dict[str, str]" default="{}">
+  Custom HTTP headers for HTTP/SSE connections.
+</ParamField>
+
+<ParamField path="toolTimeout" type="int" default="30">
+  Tool call timeout in seconds.
+</ParamField>
+
+## Complete Example
+
+```yaml
+# config.yml
+agents:
+  defaults:
+    workspace: ~/.nanobot/workspace
+    model: anthropic/claude-opus-4-5
+    provider: auto
+    maxTokens: 8192
+    temperature: 0.1
+    maxToolIterations: 40
+    memoryWindow: 100
+    reasoningEffort: medium
+
+gateway:
+  host: 0.0.0.0
+  port: 18790
+  heartbeat:
+    enabled: true
+    intervalS: 1800
+
+tools:
+  restrictToWorkspace: false
+  web:
+    proxy: null
+    search:
+      apiKey: ${BRAVE_API_KEY}
+      maxResults: 5
+  exec:
+    timeout: 60
+    pathAppend: ""
+  mcpServers:
+    filesystem:
+      type: stdio
+      command: npx
+      args:
+        - -y
+        - "@modelcontextprotocol/server-filesystem"
+        - /path/to/allowed/dir
+      toolTimeout: 30
+```
+
+## Validation
+
+All configuration is validated using Pydantic:
+
+- **Type checking**: Ensures all values match expected types
+- **Default values**: Automatically applies defaults for missing fields
+- **Custom validators**: Enforces business rules and constraints
+- **Case flexibility**: Accepts both camelCase and snake_case keys
+
+### Common Validation Errors
+
+```python
+# Invalid type
+agents:
+  defaults:
+    maxTokens: "8192"  # Error: expected int, got str
+
+# Invalid enum value
+agents:
+  defaults:
+    reasoningEffort: "ultra"  # Error: must be low/medium/high or null
+
+# Missing required field (when defaults don't apply)
+mcpServers:
+  myserver:
+    type: stdio
+    # Error: command required for stdio type
+```
+
+## Accessing Configuration
+
+The configuration is loaded at startup and accessible throughout the application:
+
+```python
+from nanobot.config.schema import Config
+
+# Load configuration
+config = Config()
+
+# Access workspace path (automatically expanded)
+workspace = config.workspace_path
+
+# Get provider for a model
+provider = config.get_provider("claude-opus-4-5")
+api_key = config.get_api_key("claude-opus-4-5")
+api_base = config.get_api_base("claude-opus-4-5")
+
+# Get provider name
+provider_name = config.get_provider_name("claude-opus-4-5")
+```

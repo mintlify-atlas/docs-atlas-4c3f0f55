@@ -1,0 +1,246 @@
+---
+title: "Telegram"
+description: "Connect nanobot to Telegram using a bot token from @BotFather"
+icon: "telegram"
+---
+
+Telegram is the recommended chat platform for nanobot due to its excellent bot API, reliability, and ease of setup.
+
+## Features
+
+- ✅ Simple bot token authentication
+- ✅ Voice message transcription (when Groq provider is configured)
+- ✅ Media attachment support
+- ✅ Group chat with configurable reply behavior
+- ✅ SOCKS5/HTTP proxy support
+- ✅ Message quoting
+
+## Setup
+
+<Steps>
+  <Step title="Create a bot">
+    1. Open Telegram and search for `@BotFather`
+    2. Send `/newbot` and follow the prompts
+    3. Choose a name and username for your bot
+    4. Copy the bot token (format: `1234567890:ABCdefGHIjklMNOpqrsTUVwxyz`)
+  </Step>
+
+  <Step title="Find your User ID">
+    Your User ID is shown in Telegram settings as `@yourUserId`.
+    
+    Copy this value **without the `@` symbol** for the config file.
+    
+    Alternatively, message your bot and check the nanobot logs — it will show the user ID of incoming messages.
+  </Step>
+
+  <Step title="Configure nanobot">
+    Edit `~/.nanobot/config.json`:
+
+    ```json
+    {
+      "channels": {
+        "telegram": {
+          "enabled": true,
+          "token": "YOUR_BOT_TOKEN",
+          "allowFrom": ["YOUR_USER_ID"]
+        }
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Start the gateway">
+    ```bash
+    nanobot gateway
+    ```
+    
+    You should see:
+    ```
+    Telegram channel connected
+    ```
+  </Step>
+
+  <Step title="Test the connection">
+    1. Find your bot in Telegram by searching for its username
+    2. Start a chat and send a message
+    3. Your bot should respond!
+  </Step>
+</Steps>
+
+## Configuration Options
+
+<ParamField path="enabled" type="boolean" required>
+  Enable the Telegram channel
+</ParamField>
+
+<ParamField path="token" type="string" required>
+  Bot token from @BotFather (format: `1234567890:ABC...xyz`)
+</ParamField>
+
+<ParamField path="allowFrom" type="array" default="[]">
+  List of user IDs or usernames allowed to interact. Empty array = allow all users.
+  
+  Examples:
+  - User ID: `["123456789"]`
+  - Username: `["alice"]` (without @ symbol)
+  - Multiple: `["123456789", "alice", "bob"]`
+</ParamField>
+
+<ParamField path="proxy" type="string" default="null">
+  HTTP or SOCKS5 proxy URL for regions where Telegram is blocked
+  
+  Examples:
+  - HTTP: `"http://127.0.0.1:7890"`
+  - SOCKS5: `"socks5://127.0.0.1:1080"`
+</ParamField>
+
+<ParamField path="replyToMessage" type="boolean" default="false">
+  If true, bot replies will quote the original message
+</ParamField>
+
+## Voice Messages
+
+When the Groq provider is configured, nanobot automatically transcribes voice messages using Whisper:
+
+```json
+{
+  "providers": {
+    "groq": {
+      "apiKey": "gsk_..."
+    }
+  },
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "..."
+    }
+  }
+}
+```
+
+Send a voice message to your bot and it will transcribe and process it!
+
+## Group Chat
+
+<Accordion title="Using nanobot in Telegram groups">
+  1. Add your bot to a group
+  2. The bot responds to all messages by default
+  3. To require @mentions, add a `groupPolicy` setting:
+
+  ```json
+  {
+    "channels": {
+      "telegram": {
+        "enabled": true,
+        "token": "...",
+        "allowFrom": [],
+        "groupPolicy": "mention"
+      }
+    }
+  }
+  ```
+  
+  <Note>Group policy is a custom extension and may require nanobot ≥ v0.2.0</Note>
+</Accordion>
+
+## Proxy Configuration
+
+For regions where Telegram is blocked:
+
+<Tabs>
+  <Tab title="HTTP Proxy">
+    ```json
+    {
+      "channels": {
+        "telegram": {
+          "enabled": true,
+          "token": "...",
+          "proxy": "http://127.0.0.1:7890"
+        }
+      }
+    }
+    ```
+  </Tab>
+  
+  <Tab title="SOCKS5 Proxy">
+    ```json
+    {
+      "channels": {
+        "telegram": {
+          "enabled": true,
+          "token": "...",
+          "proxy": "socks5://username:password@127.0.0.1:1080"
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Bot doesn't respond">
+    1. Check the bot token is correct
+    2. Verify your user ID is in `allowFrom` list
+    3. Check gateway logs: `nanobot gateway -v`
+    4. Make sure you've started a conversation with `/start`
+  </Accordion>
+
+  <Accordion title="Connection timeout / blocked">
+    If Telegram is blocked in your region:
+    1. Set up a proxy (HTTP/SOCKS5)
+    2. Add `proxy` field to config
+    3. Restart the gateway
+  </Accordion>
+
+  <Accordion title="Voice messages not transcribed">
+    Voice transcription requires:
+    1. Groq provider configured with API key
+    2. Gateway restart after adding Groq config
+    
+    Check logs for transcription errors.
+  </Accordion>
+
+  <Accordion title="TypeError: 'allowFrom' must be list">
+    Make sure `allowFrom` is an array, not a string:
+    
+    ❌ Wrong: `"allowFrom": "123456789"`
+    
+    ✅ Correct: `"allowFrom": ["123456789"]`
+  </Accordion>
+</AccordionGroup>
+
+## Complete Example
+
+Full configuration with all options:
+
+```json
+{
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "1234567890:ABCdefGHIjklMNOpqrsTUVwxyz",
+      "allowFrom": ["123456789", "alice"],
+      "proxy": null,
+      "replyToMessage": false
+    }
+  },
+  "providers": {
+    "groq": {
+      "apiKey": "gsk_..."
+    }
+  }
+}
+```
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="Configuration Overview" icon="gear" href="/configuration/channels">
+    Learn about channel configuration
+  </Card>
+  <Card title="Security Settings" icon="shield" href="/configuration/security">
+    Set up access control
+  </Card>
+</CardGroup>

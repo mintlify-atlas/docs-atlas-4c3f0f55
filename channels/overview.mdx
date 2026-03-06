@@ -1,0 +1,147 @@
+---
+title: "Chat Channels Overview"
+description: "Connect nanobot to 10+ chat platforms including Telegram, Discord, WhatsApp, and more"
+---
+
+nanobot supports integration with multiple chat platforms, allowing you to interact with your AI assistant through your preferred messaging app. All channels use a unified configuration structure and support common features like:
+
+- Access control with `allowFrom` lists
+- Media attachment handling
+- Typing indicators
+- Message threading
+- User authentication
+
+## Supported Channels
+
+<CardGroup cols={2}>
+  <Card title="Telegram" icon="telegram" href="/channels/telegram">
+    Bot token from @BotFather • Proxy support • Recommended
+  </Card>
+  <Card title="Discord" icon="discord" href="/channels/discord">
+    Bot token + Message Content intent • Group policies
+  </Card>
+  <Card title="WhatsApp" icon="whatsapp" href="/channels/whatsapp">
+    QR code scan • Node.js bridge • Media support
+  </Card>
+  <Card title="Slack" icon="slack" href="/channels/slack">
+    Bot token + App-Level token • Socket Mode • No public URL
+  </Card>
+  <Card title="Feishu" icon="feather" href="/channels/feishu">
+    App ID + App Secret • WebSocket • No public IP needed
+  </Card>
+  <Card title="DingTalk" icon="comment" href="/channels/dingtalk">
+    App Key + App Secret • Stream Mode
+  </Card>
+  <Card title="QQ" icon="comments" href="/channels/qq">
+    App ID + App Secret • Private messages • WebSocket
+  </Card>
+  <Card title="Matrix" icon="matrix" href="/channels/matrix">
+    Access token • E2EE support • Element compatible
+  </Card>
+  <Card title="Email" icon="envelope" href="/channels/email">
+    IMAP/SMTP credentials • Auto-reply • Email polling
+  </Card>
+  <Card title="Mochat" icon="message" href="/channels/mochat">
+    Claw token • Socket.IO • Auto-setup available
+  </Card>
+</CardGroup>
+
+## Quick Comparison
+
+| Channel | Setup Difficulty | Public IP Required | Media Support | Group Chat |
+|---------|------------------|-------------------|---------------|------------|
+| Telegram | Easy | No | ✅ Yes | ✅ Yes |
+| Discord | Easy | No | ✅ Yes | ✅ Yes |
+| WhatsApp | Medium | No | ✅ Yes | ✅ Yes |
+| Slack | Medium | No | ✅ Yes | ✅ Yes |
+| Feishu | Medium | No | ✅ Yes | ✅ Yes |
+| DingTalk | Medium | No | ✅ Yes | ✅ Yes |
+| QQ | Medium | No | Limited | ❌ No |
+| Matrix | Medium | No | ✅ Yes | ✅ Yes |
+| Email | Easy | No | ✅ Yes | ❌ No |
+| Mochat | Easy | No | ✅ Yes | ✅ Yes |
+
+## Common Configuration
+
+All channels share these configuration patterns:
+
+### Access Control
+
+```json
+{
+  "channels": {
+    "<channel_name>": {
+      "enabled": true,
+      "allowFrom": ["user_id_1", "user_id_2"]
+    }
+  }
+}
+```
+
+- Empty `allowFrom` array (`[]`) = Allow all users
+- Non-empty array = Only listed users can interact
+
+### Group Policies
+
+For channels supporting group chats:
+
+```json
+{
+  "groupPolicy": "mention"  // or "open" or "allowlist"
+}
+```
+
+- `mention` - Only respond when @mentioned
+- `open` - Respond to all messages
+- `allowlist` - Only respond in specific groups/channels
+
+## Gateway Configuration
+
+Global settings that apply to all channels:
+
+```json
+{
+  "gateway": {
+    "port": 18790,
+    "sendProgress": true,
+    "sendToolHints": false
+  }
+}
+```
+
+<ParamField path="port" type="integer" default="18790">
+  HTTP server port for the gateway
+</ParamField>
+
+<ParamField path="sendProgress" type="boolean" default="true">
+  Stream progress messages during tool execution
+</ParamField>
+
+<ParamField path="sendToolHints" type="boolean" default="false">
+  Show tool call details in messages
+</ParamField>
+
+## Running the Gateway
+
+Start the gateway to enable all configured channels:
+
+```bash
+nanobot gateway
+```
+
+Options:
+- `-w, --workspace` - Workspace directory (default: `~/.nanobot/workspace`)
+- `-c, --config` - Config file path (default: `~/.nanobot/config.json`)
+- `-p, --port` - Gateway port (default: 18790)
+- `-v, --verbose` - Enable debug logging
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Configure a Channel" icon="gear" href="/channels/telegram">
+    Follow the setup guide for your preferred platform
+  </Card>
+  <Card title="Security Settings" icon="shield" href="/configuration/security">
+    Learn about access control and security best practices
+  </Card>
+</CardGroup>

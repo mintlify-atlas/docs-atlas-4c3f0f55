@@ -1,0 +1,533 @@
+---
+title: channels
+description: Manage chat channel connections and authentication
+---
+
+## Usage
+
+```bash
+nanobot channels [COMMAND] [OPTIONS]
+```
+
+## Description
+
+The `channels` command group manages connections to external chat platforms:
+
+- WhatsApp
+- Telegram  
+- Discord
+- Slack
+- Email
+- DingTalk
+- Feishu (Lark)
+- QQ
+- Mochat
+
+Use these commands to check channel status and authenticate with WhatsApp via QR code.
+
+## Subcommands
+
+### status
+
+Show the configuration status of all channels.
+
+```bash
+nanobot channels status
+```
+
+### login
+
+Authenticate WhatsApp by scanning a QR code.
+
+```bash
+nanobot channels login
+```
+
+## channels status
+
+Display a table showing which channels are enabled and their configuration state.
+
+### Usage
+
+```bash
+nanobot channels status
+```
+
+### Example Output
+
+```
+           Channel Status           
+┏━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Channel   ┃ Enabled ┃ Configuration           ┃
+┡━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ WhatsApp  │ ✓       │ ws://localhost:3001     │
+│ Discord   │ ✓       │ wss://gateway.discord…  │
+│ Feishu    │ ✗       │ not configured          │
+│ Mochat    │ ✗       │ not configured          │
+│ Telegram  │ ✓       │ token: 123456789:A...   │
+│ Slack     │ ✗       │ not configured          │
+│ DingTalk  │ ✗       │ not configured          │
+│ QQ        │ ✗       │ not configured          │
+│ Email     │ ✗       │ not configured          │
+└───────────┴─────────┴─────────────────────────┘
+```
+
+### Column Descriptions
+
+<ResponseField name="Channel" type="string">
+  The name of the chat platform.
+</ResponseField>
+
+<ResponseField name="Enabled" type="boolean">
+  Whether the channel is enabled in config.json:
+  - **✓**: Enabled
+  - **✗**: Disabled
+</ResponseField>
+
+<ResponseField name="Configuration" type="string">
+  Channel-specific configuration details:
+  - **API tokens**: Truncated token preview (first 10 chars)
+  - **URLs**: Bridge/gateway endpoints
+  - **not configured**: Missing required credentials
+</ResponseField>
+
+### Configuration Details by Channel
+
+#### WhatsApp
+
+Shows bridge URL:
+```
+WhatsApp  │ ✓  │ ws://localhost:3001
+```
+
+#### Telegram
+
+Shows truncated bot token:
+```
+Telegram  │ ✓  │ token: 123456789:A...
+```
+
+#### Discord
+
+Shows gateway URL:
+```
+Discord   │ ✓  │ wss://gateway.discord.gg/...
+```
+
+#### Slack
+
+Shows connection mode:
+```
+Slack     │ ✓  │ socket
+```
+
+#### Feishu (Lark)
+
+Shows app_id:
+```
+Feishu    │ ✓  │ app_id: cli_a12345...
+```
+
+#### DingTalk
+
+Shows client_id:
+```
+DingTalk  │ ✓  │ client_id: dinga12345...
+```
+
+#### QQ
+
+Shows app_id:
+```
+QQ        │ ✓  │ app_id: 102012345...
+```
+
+#### Email
+
+Shows IMAP host:
+```
+Email     │ ✓  │ imap.gmail.com
+```
+
+#### Mochat
+
+Shows base URL:
+```
+Mochat    │ ✓  │ http://mochat.example.com
+```
+
+### Not Configured State
+
+When a channel is enabled but missing credentials:
+
+```
+Telegram  │ ✓  │ not configured
+```
+
+This means `enabled: true` in config but token/credentials are empty.
+
+## channels login
+
+Authenticate WhatsApp by scanning a QR code with your phone.
+
+### Usage
+
+```bash
+nanobot channels login
+```
+
+### Requirements
+
+- **Node.js**: Version 18 or higher
+- **npm**: Package manager
+
+### First Run
+
+On first run, nanobot will:
+
+1. Install the WhatsApp bridge
+2. Build the bridge
+3. Start the authentication flow
+
+```bash
+nanobot channels login
+```
+
+Output:
+```
+🐈 Setting up bridge...
+  Installing dependencies...
+  Building...
+[green]✓[/green] Bridge ready
+
+🐈 Starting bridge...
+Scan the QR code to connect.
+
+█████████████████████████████
+█████████████████████████████
+███ ▄▄▄▄▄ █▀  █▀▀█ ▄▄▄▄▄ ███
+███ █   █ █▀▄ ▀ ▄█ █   █ ███
+███ █▄▄▄█ █ ▀▀█▄ █ █▄▄▄█ ███
+███▄▄▄▄▄▄▄█ ▀ ▀ █▄▄▄▄▄▄▄███
+...
+```
+
+### Scanning QR Code
+
+1. Open WhatsApp on your phone
+2. Go to **Settings** → **Linked Devices**
+3. Tap **Link a Device**
+4. Scan the QR code displayed in your terminal
+
+After successful scan:
+```
+✓ Connected as: Your Name (+1234567890)
+```
+
+### Subsequent Runs
+
+Once authenticated, the session persists:
+
+```bash
+nanobot channels login
+```
+
+Output:
+```
+🐈 Starting bridge...
+✓ Restored session: Your Name (+1234567890)
+```
+
+The bridge stays connected until you:
+- Close the terminal
+- Log out from WhatsApp settings
+- Delete session: `rm -rf ~/.nanobot/bridge/.wwebjs_auth/`
+
+### Bridge Directory
+
+Bridge is installed to: `~/.nanobot/bridge/`
+
+```
+~/.nanobot/bridge/
+├── dist/              # Built JavaScript
+├── src/               # TypeScript source
+├── node_modules/      # Dependencies
+├── .wwebjs_auth/      # WhatsApp session
+├── package.json
+└── tsconfig.json
+```
+
+### Bridge Token
+
+Optionally secure the bridge with a token:
+
+```json
+{
+  "channels": {
+    "whatsapp": {
+      "bridge_token": "your-secret-token"
+    }
+  }
+}
+```
+
+Or via environment:
+
+```bash
+BRIDGE_TOKEN=your-secret-token nanobot channels login
+```
+
+### Keep Bridge Running
+
+For persistent WhatsApp connection, run the gateway:
+
+```bash
+nanobot gateway
+```
+
+This starts the bridge automatically if WhatsApp is enabled.
+
+## Configuration
+
+Channels are configured in `~/.nanobot/config.json`:
+
+```json
+{
+  "channels": {
+    "whatsapp": {
+      "enabled": true,
+      "bridge_url": "ws://localhost:3001",
+      "bridge_token": "",
+      "allow_from": []
+    },
+    "telegram": {
+      "enabled": false,
+      "token": "",
+      "allow_from": [],
+      "proxy": null
+    },
+    "discord": {
+      "enabled": false,
+      "token": "",
+      "allow_from": []
+    },
+    "slack": {
+      "enabled": false,
+      "app_token": "",
+      "bot_token": ""
+    },
+    "email": {
+      "enabled": false,
+      "imap_host": "",
+      "imap_port": 993,
+      "smtp_host": "",
+      "smtp_port": 587,
+      "username": "",
+      "password": ""
+    }
+  }
+}
+```
+
+See [Channel Configuration](/configuration/channels) for all options.
+
+## Troubleshooting
+
+### npm Not Found
+
+```
+[red]npm not found. Please install Node.js >= 18.[/red]
+```
+
+**Solution**:
+
+```bash
+# macOS
+brew install node
+
+# Ubuntu/Debian
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# Verify
+node --version
+npm --version
+```
+
+### Bridge Build Failed
+
+```
+[red]Build failed: Error...[/red]
+```
+
+**Solution**:
+
+```bash
+# Clean and rebuild
+rm -rf ~/.nanobot/bridge/
+nanobot channels login
+```
+
+### QR Code Not Showing
+
+**Solution**: Ensure your terminal supports UTF-8:
+
+```bash
+echo $LANG  # Should be *.UTF-8
+export LANG=en_US.UTF-8
+```
+
+### WhatsApp Session Expired
+
+```
+✗ Session expired, please re-authenticate
+```
+
+**Solution**:
+
+```bash
+# Remove old session
+rm -rf ~/.nanobot/bridge/.wwebjs_auth/
+
+# Re-authenticate
+nanobot channels login
+```
+
+### Bridge Connection Lost
+
+```
+✗ Disconnected from WhatsApp
+```
+
+**Solution**: The bridge may have crashed. Restart:
+
+```bash
+nanobot channels login
+```
+
+### Gateway Not Routing Messages
+
+If channels show as enabled but messages don't work:
+
+```bash
+# Check gateway is running
+nanobot gateway --verbose
+
+# Check channel status
+nanobot channels status
+```
+
+Ensure:
+1. Channel is enabled in config
+2. Credentials are valid
+3. Gateway service is running
+4. No firewall blocking connections
+
+## Running Multiple Channels
+
+Enable multiple channels simultaneously:
+
+```json
+{
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "123:ABC"
+    },
+    "discord": {
+      "enabled": true,
+      "token": "xyz.abc.123"
+    },
+    "whatsapp": {
+      "enabled": true
+    }
+  }
+}
+```
+
+Start gateway:
+
+```bash
+nanobot gateway
+```
+
+Output:
+```
+[green]✓[/green] Channels enabled: telegram, discord, whatsapp
+```
+
+## Security
+
+### Access Control
+
+Restrict who can message the bot using `allow_from`:
+
+```json
+{
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "123:ABC",
+      "allow_from": ["@username1", "123456789"]
+    },
+    "whatsapp": {
+      "enabled": true,
+      "allow_from": ["+1234567890", "+9876543210"]
+    }
+  }
+}
+```
+
+Empty list = allow everyone (default).
+
+### Bridge Token
+
+Secure the WhatsApp bridge:
+
+```json
+{
+  "channels": {
+    "whatsapp": {
+      "bridge_token": "your-random-secret-token-here"
+    }
+  }
+}
+```
+
+Generate a secure token:
+
+```bash
+openssl rand -hex 32
+```
+
+### Credentials
+
+**Never commit config.json to git** if it contains tokens/passwords.
+
+Use environment variables:
+
+```bash
+export TELEGRAM_TOKEN="123:ABC"
+export DISCORD_TOKEN="xyz.abc.123"
+```
+
+Or use a secrets manager (AWS Secrets Manager, HashiCorp Vault, etc.).
+
+## Exit Codes
+
+- **0**: Success
+- **1**: Error (npm missing, build failed, connection error)
+- **130**: Interrupted by user (Ctrl+C)
+
+## Related Commands
+
+- [gateway](/api/cli/gateway) - Start channel gateway
+- [status](/api/cli/status) - Check overall configuration
+- [onboard](/api/cli/onboard) - Initialize configuration
+
+## See Also
+
+- [Channel Configuration](/configuration/channels)
+- [WhatsApp Setup Guide](/channels/whatsapp)
+- [Telegram Setup Guide](/channels/telegram)
+- [Discord Setup Guide](/channels/discord)

@@ -1,0 +1,539 @@
+---
+title: gateway
+description: Start the nanobot gateway service for background operation
+---
+
+## Usage
+
+```bash
+nanobot gateway [OPTIONS]
+```
+
+## Description
+
+The `gateway` command starts the nanobot background service that handles:
+
+- **Message routing** between channels and the agent
+- **Channel connections** (WhatsApp, Telegram, Discord, etc.)
+- **Scheduled tasks** (cron jobs)
+- **Heartbeat monitoring** (proactive notifications)
+- **Session management** (persistent conversations)
+
+This is the main service for running nanobot as a chat application.
+
+## Options
+
+<ParamField path="--port" type="integer" shorthand="-p">
+  Port number for the gateway service.
+  
+  ```bash
+  nanobot gateway --port 8080
+  ```
+  
+  **Required**: No  
+  **Default**: `18790`
+</ParamField>
+
+<ParamField path="--workspace" type="string" shorthand="-w">
+  Workspace directory path. Overrides the workspace setting in config.json.
+  
+  ```bash
+  nanobot gateway --workspace /path/to/workspace
+  ```
+  
+  **Required**: No  
+  **Default**: From config.json or `~/.nanobot/workspace/`
+</ParamField>
+
+<ParamField path="--config" type="string" shorthand="-c">
+  Path to configuration file.
+  
+  ```bash
+  nanobot gateway --config /etc/nanobot/config.json
+  ```
+  
+  **Required**: No  
+  **Default**: `~/.nanobot/config.json`
+</ParamField>
+
+<ParamField path="--verbose" type="boolean" shorthand="-v">
+  Enable verbose debug logging.
+  
+  ```bash
+  nanobot gateway --verbose
+  ```
+  
+  **Required**: No  
+  **Default**: `false`
+</ParamField>
+
+## Examples
+
+### Basic Start
+
+```bash
+nanobot gateway
+```
+
+Output:
+```
+🐈 Starting nanobot gateway on port 18790...
+[green]✓[/green] Channels enabled: telegram, whatsapp
+[green]✓[/green] Cron: 3 scheduled jobs
+[green]✓[/green] Heartbeat: every 3600s
+```
+
+### Custom Port
+
+```bash
+nanobot gateway --port 8080
+```
+
+### Debug Mode
+
+```bash
+nanobot gateway --verbose
+```
+
+Shows detailed logs:
+```
+DEBUG:nanobot.channels.telegram:Polling for updates...
+DEBUG:nanobot.agent.loop:Processing message from telegram:123456
+DEBUG:nanobot.agent.tools:Using tool: web_search
+```
+
+### Custom Workspace
+
+```bash
+nanobot gateway --workspace /mnt/data/nanobot
+```
+
+### Production Deployment
+
+```bash
+nanobot gateway \
+  --config /etc/nanobot/config.json \
+  --workspace /var/lib/nanobot \
+  --port 18790
+```
+
+## Gateway Components
+
+### 1. Message Bus
+
+Routes messages between channels and the agent:
+
+```
+[Channel] -> [Inbound Queue] -> [Agent] -> [Outbound Queue] -> [Channel]
+```
+
+### 2. Agent Loop
+
+Processes incoming messages:
+
+- Maintains conversation context
+- Executes tools
+- Generates responses
+- Manages memory
+
+### 3. Channel Manager
+
+Manages active channel connections:
+
+- WhatsApp (WebSocket bridge)
+- Telegram (polling)
+- Discord (WebSocket gateway)
+- Slack (Socket Mode)
+- Email (IMAP/SMTP)
+- DingTalk, Feishu, QQ, Mochat
+
+### 4. Cron Service
+
+Executes scheduled tasks:
+
+- Reminders
+- Recurring reports
+- Automated workflows
+
+Stored in: `~/.nanobot/cron/jobs.json`
+
+### 5. Heartbeat Service
+
+Proactive monitoring and notifications:
+
+- Checks system status
+- Sends periodic updates
+- Triggers alerts
+
+Interval: Configurable (default 3600s)
+
+### 6. Session Manager
+
+Tracks active conversations:
+
+- Per-channel sessions
+- Message history
+- User context
+- Agent memory
+
+Stored in: `~/.nanobot/workspace/sessions/`
+
+## Configuration
+
+The gateway uses `~/.nanobot/config.json`:
+
+```json
+{
+  "gateway": {
+    "heartbeat": {
+      "enabled": true,
+      "interval_s": 3600
+    }
+  },
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "YOUR_BOT_TOKEN"
+    },
+    "whatsapp": {
+      "enabled": true,
+      "bridge_url": "ws://localhost:3001"
+    }
+  }
+}
+```
+
+See [Configuration](/configuration/gateway) for all options.
+
+## Startup Sequence
+
+1. **Load configuration** from file
+2. **Sync workspace templates** (SOUL.md, TOOLS.md, etc.)
+3. **Initialize message bus**
+4. **Create provider** (API client)
+5. **Start session manager**
+6. **Initialize cron service** and load jobs
+7. **Create agent loop** with tools
+8. **Start channel manager** for enabled channels
+9. **Start heartbeat service**
+10. **Begin event loop**
+
+## Channel Status
+
+On startup, the gateway displays enabled channels:
+
+```
+[green]✓[/green] Channels enabled: telegram, discord, email
+```
+
+If no channels are enabled:
+
+```
+[yellow]Warning: No channels enabled[/yellow]
+```
+
+Check channel status:
+
+```bash
+nanobot channels status
+```
+
+## Cron Status
+
+If scheduled jobs exist:
+
+```
+[green]✓[/green] Cron: 5 scheduled jobs
+```
+
+View jobs:
+
+```bash
+cat ~/.nanobot/cron/jobs.json
+```
+
+## Heartbeat Configuration
+
+Heartbeat interval is shown on startup:
+
+```
+[green]✓[/green] Heartbeat: every 3600s
+```
+
+Configure in config.json:
+
+```json
+{
+  "gateway": {
+    "heartbeat": {
+      "enabled": true,
+      "interval_s": 1800  # 30 minutes
+    }
+  }
+}
+```
+
+## Graceful Shutdown
+
+The gateway handles shutdown signals:
+
+```bash
+# Press Ctrl+C
+^C
+Shutting down...
+```
+
+Cleanup sequence:
+
+1. Stop agent loop
+2. Close MCP connections
+3. Stop heartbeat service
+4. Stop cron service
+5. Disconnect all channels
+6. Save session state
+
+## Signal Handling
+
+- **SIGINT** (Ctrl+C): Graceful shutdown
+- **SIGTERM**: Graceful shutdown
+- **SIGHUP**: Graceful shutdown
+
+## Running as Service
+
+### systemd (Linux)
+
+Create `/etc/systemd/system/nanobot.service`:
+
+```ini
+[Unit]
+Description=Nanobot Gateway
+After=network.target
+
+[Service]
+Type=simple
+User=nanobot
+WorkingDirectory=/home/nanobot
+ExecStart=/usr/local/bin/nanobot gateway
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start:
+
+```bash
+sudo systemctl enable nanobot
+sudo systemctl start nanobot
+sudo systemctl status nanobot
+```
+
+### Docker
+
+Create `Dockerfile`:
+
+```dockerfile
+FROM python:3.11-slim
+
+RUN pip install nanobot
+
+COPY config.json /root/.nanobot/config.json
+
+EXPOSE 18790
+
+CMD ["nanobot", "gateway"]
+```
+
+Build and run:
+
+```bash
+docker build -t nanobot .
+docker run -d -p 18790:18790 \
+  -v ~/.nanobot:/root/.nanobot \
+  --name nanobot \
+  nanobot
+```
+
+### Docker Compose
+
+Create `docker-compose.yml`:
+
+```yaml
+version: '3.8'
+
+services:
+  nanobot:
+    image: nanobot:latest
+    ports:
+      - "18790:18790"
+    volumes:
+      - ~/.nanobot:/root/.nanobot
+    restart: unless-stopped
+    environment:
+      - BRIDGE_TOKEN=${BRIDGE_TOKEN}
+```
+
+Run:
+
+```bash
+docker-compose up -d
+```
+
+### PM2 (Node.js Process Manager)
+
+```bash
+pm2 start "nanobot gateway" --name nanobot
+pm2 save
+pm2 startup
+```
+
+## Monitoring
+
+### Check Status
+
+```bash
+# systemd
+sudo systemctl status nanobot
+
+# Docker
+docker logs -f nanobot
+
+# PM2
+pm2 logs nanobot
+```
+
+### Resource Usage
+
+```bash
+# systemd
+systemctl show nanobot -p MemoryCurrent -p CPUUsageNSec
+
+# Docker
+docker stats nanobot
+```
+
+### Health Check
+
+Create a health check endpoint or use:
+
+```bash
+nanobot status
+```
+
+## Troubleshooting
+
+### Port Already in Use
+
+```
+Error: Address already in use: 18790
+```
+
+**Solution**:
+
+```bash
+# Find process using port
+lsof -i :18790
+
+# Use different port
+nanobot gateway --port 18791
+```
+
+### Channel Connection Failed
+
+```
+[red]Failed to connect to Telegram[/red]
+```
+
+**Solution**:
+
+1. Check token in config.json
+2. Verify network connectivity
+3. Check API status
+4. Enable verbose logging: `--verbose`
+
+### MCP Server Error
+
+```
+[red]MCP server 'filesystem' failed to start[/red]
+```
+
+**Solution**:
+
+1. Check MCP configuration
+2. Verify server binary exists
+3. Check permissions
+4. Review logs with `--verbose`
+
+### Out of Memory
+
+```
+Killed
+```
+
+**Solution**:
+
+1. Reduce memory_window in config
+2. Limit max_tokens
+3. Increase system memory
+4. Use lighter model
+
+## Performance Tuning
+
+### Reduce Memory Usage
+
+```json
+{
+  "agents": {
+    "defaults": {
+      "memory_window": 10,  // Lower = less memory
+      "max_tokens": 2048    // Lower = less memory
+    }
+  }
+}
+```
+
+### Faster Response Times
+
+```json
+{
+  "agents": {
+    "defaults": {
+      "model": "openai/gpt-3.5-turbo",  // Faster model
+      "temperature": 0.3                  // Less creative = faster
+    }
+  }
+}
+```
+
+### Optimize Heartbeat
+
+```json
+{
+  "gateway": {
+    "heartbeat": {
+      "enabled": false  // Disable if not needed
+    }
+  }
+}
+```
+
+## Exit Codes
+
+- **0**: Clean shutdown
+- **1**: Error (configuration, network, API)
+- **130**: Interrupted by user (Ctrl+C)
+
+## Related Commands
+
+- [agent](/api/cli/agent) - Direct CLI interaction
+- [channels](/api/cli/channels) - Manage channels
+- [status](/api/cli/status) - Check configuration
+- [onboard](/api/cli/onboard) - Initialize setup
+
+## See Also
+
+- [Gateway Configuration](/configuration/gateway)
+- [Channel Setup](/channels/overview)
+- [Deployment Guide](/guides/deployment)
+- [Monitoring](/guides/monitoring)

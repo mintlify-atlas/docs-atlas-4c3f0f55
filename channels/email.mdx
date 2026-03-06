@@ -1,0 +1,362 @@
+---
+title: "Email"
+description: "Connect nanobot to email via IMAP/SMTP (works like a personal email assistant)"
+icon: "envelope"
+---
+
+Email integration allows nanobot to monitor an inbox via IMAP and reply via SMTP, functioning as a personal email assistant.
+
+## Features
+
+- ✅ IMAP polling for incoming mail
+- ✅ SMTP for sending replies
+- ✅ Email address-based access control
+- ✅ Automatic reply mode
+- ✅ Consent-based mailbox access
+- ✅ Gmail and other providers supported
+
+## Prerequisites
+
+- A dedicated email account for your bot (e.g., Gmail)
+- IMAP and SMTP access enabled
+- App-specific password (if using Gmail)
+
+## Setup
+
+<Steps>
+  <Step title="Create dedicated email account">
+    Create a new email account for your bot:
+    - Gmail: Create account at https://accounts.google.com/signup
+    - Or use any email provider with IMAP/SMTP support
+    
+    Example: `my-nanobot@gmail.com`
+  </Step>
+
+  <Step title="Enable IMAP access">
+    **For Gmail**:
+    1. Go to Gmail Settings → **See all settings**
+    2. Click **Forwarding and POP/IMAP** tab
+    3. Under **IMAP access**, select **Enable IMAP**
+    4. Click **Save Changes**
+  </Step>
+
+  <Step title="Generate app password">
+    **For Gmail**:
+    1. Go to Google Account settings
+    2. Enable **2-Step Verification** if not already enabled
+    3. Go to [App Passwords](https://myaccount.google.com/apppasswords)
+    4. Select app: **Mail**
+    5. Select device: **Other** (enter "nanobot")
+    6. Click **Generate**
+    7. Copy the 16-character app password
+    
+    <Note>Use this app password for both IMAP and SMTP in the config</Note>
+  </Step>
+
+  <Step title="Configure nanobot">
+    Edit `~/.nanobot/config.json`:
+
+    ```json
+    {
+      "channels": {
+        "email": {
+          "enabled": true,
+          "consentGranted": true,
+          "imapHost": "imap.gmail.com",
+          "imapPort": 993,
+          "imapUsername": "my-nanobot@gmail.com",
+          "imapPassword": "your-app-password",
+          "smtpHost": "smtp.gmail.com",
+          "smtpPort": 587,
+          "smtpUsername": "my-nanobot@gmail.com",
+          "smtpPassword": "your-app-password",
+          "fromAddress": "my-nanobot@gmail.com",
+          "allowFrom": ["your-real-email@gmail.com"]
+        }
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Start the gateway">
+    ```bash
+    nanobot gateway
+    ```
+    
+    You should see:
+    ```
+    Email channel connected
+    Monitoring inbox: my-nanobot@gmail.com
+    ```
+  </Step>
+
+  <Step title="Test the connection">
+    1. Send an email to your bot's address (e.g., `my-nanobot@gmail.com`)
+    2. Wait for IMAP polling (usually a few seconds)
+    3. Your bot should reply automatically!
+  </Step>
+</Steps>
+
+## Configuration Options
+
+<ParamField path="enabled" type="boolean" required>
+  Enable the email channel
+</ParamField>
+
+<ParamField path="consentGranted" type="boolean" required>
+  **Safety gate**: Must be `true` to allow mailbox access
+  
+  Set to `false` to fully disable email channel without removing config.
+</ParamField>
+
+<ParamField path="imapHost" type="string" required>
+  IMAP server hostname
+  
+  Common values:
+  - Gmail: `imap.gmail.com`
+  - Outlook: `outlook.office365.com`
+  - Yahoo: `imap.mail.yahoo.com`
+</ParamField>
+
+<ParamField path="imapPort" type="number" required>
+  IMAP server port (usually `993` for SSL)
+</ParamField>
+
+<ParamField path="imapUsername" type="string" required>
+  IMAP username (usually your full email address)
+</ParamField>
+
+<ParamField path="imapPassword" type="string" required>
+  IMAP password (use app password for Gmail)
+</ParamField>
+
+<ParamField path="smtpHost" type="string" required>
+  SMTP server hostname
+  
+  Common values:
+  - Gmail: `smtp.gmail.com`
+  - Outlook: `smtp.office365.com`
+  - Yahoo: `smtp.mail.yahoo.com`
+</ParamField>
+
+<ParamField path="smtpPort" type="number" required>
+  SMTP server port (usually `587` for TLS or `465` for SSL)
+</ParamField>
+
+<ParamField path="smtpUsername" type="string" required>
+  SMTP username (usually your full email address)
+</ParamField>
+
+<ParamField path="smtpPassword" type="string" required>
+  SMTP password (use app password for Gmail)
+</ParamField>
+
+<ParamField path="smtpUseTls" type="boolean" default="true">
+  Use STARTTLS for SMTP (default: `true` for port 587)
+</ParamField>
+
+<ParamField path="smtpUseSsl" type="boolean" default="false">
+  Use SSL for SMTP (default: `false`, set `true` for port 465)
+</ParamField>
+
+<ParamField path="fromAddress" type="string" required>
+  Email address to send replies from (usually same as bot's email)
+</ParamField>
+
+<ParamField path="allowFrom" type="array" required>
+  List of email addresses allowed to interact with the bot
+  
+  Examples:
+  - Single email: `["your-email@gmail.com"]`
+  - Multiple: `["alice@example.com", "bob@example.com"]`
+  - All emails: `["*"]` (not recommended)
+</ParamField>
+
+<ParamField path="autoReplyEnabled" type="boolean" default="true">
+  If `false`, bot reads/analyzes emails but doesn't send automatic replies
+</ParamField>
+
+## Common Email Providers
+
+<Tabs>
+  <Tab title="Gmail">
+    ```json
+    {
+      "imapHost": "imap.gmail.com",
+      "imapPort": 993,
+      "smtpHost": "smtp.gmail.com",
+      "smtpPort": 587,
+      "smtpUseTls": true,
+      "smtpUseSsl": false
+    }
+    ```
+    
+    Requires app password: https://myaccount.google.com/apppasswords
+  </Tab>
+  
+  <Tab title="Outlook / Office 365">
+    ```json
+    {
+      "imapHost": "outlook.office365.com",
+      "imapPort": 993,
+      "smtpHost": "smtp.office365.com",
+      "smtpPort": 587,
+      "smtpUseTls": true,
+      "smtpUseSsl": false
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Yahoo Mail">
+    ```json
+    {
+      "imapHost": "imap.mail.yahoo.com",
+      "imapPort": 993,
+      "smtpHost": "smtp.mail.yahoo.com",
+      "smtpPort": 465,
+      "smtpUseTls": false,
+      "smtpUseSsl": true
+    }
+    ```
+    
+    Requires app password: https://login.yahoo.com/account/security
+  </Tab>
+</Tabs>
+
+## Read-Only Mode
+
+<Accordion title="Using email channel without auto-reply">
+  If you want nanobot to read and analyze emails without sending automatic replies:
+
+  ```json
+  {
+    "channels": {
+      "email": {
+        "enabled": true,
+        "consentGranted": true,
+        "autoReplyEnabled": false,
+        "imapHost": "imap.gmail.com",
+        "imapPort": 993,
+        "imapUsername": "my-nanobot@gmail.com",
+        "imapPassword": "your-app-password",
+        "allowFrom": ["your-email@gmail.com"]
+      }
+    }
+  }
+  ```
+
+  SMTP settings are optional when `autoReplyEnabled` is `false`.
+</Accordion>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Authentication failed (Gmail)">
+    Common Gmail authentication issues:
+    
+    1. **Not using app password**:
+       - Don't use your regular Gmail password
+       - Generate app password: https://myaccount.google.com/apppasswords
+    
+    2. **2-Step Verification not enabled**:
+       - App passwords require 2FA to be enabled
+       - Enable at: https://myaccount.google.com/security
+    
+    3. **IMAP not enabled**:
+       - Gmail Settings → Forwarding and POP/IMAP → Enable IMAP
+    
+    4. **Less secure apps**:
+       - Google deprecated this option
+       - Use app passwords instead
+  </Accordion>
+
+  <Accordion title="Connection timeout">
+    If IMAP/SMTP connection times out:
+    
+    1. Check firewall settings (ensure ports 993 and 587 are open)
+    2. Verify server hostnames are correct
+    3. Try different ports (465 for SSL SMTP)
+    4. Check internet connectivity
+    5. Verify email provider doesn't block automated access
+  </Accordion>
+
+  <Accordion title="Bot doesn't respond to emails">
+    1. Verify sender email is in `allowFrom` list
+    2. Check `consentGranted` is set to `true`
+    3. Check `autoReplyEnabled` is not set to `false`
+    4. Look for errors in logs: `nanobot gateway -v`
+    5. Verify SMTP settings are correct
+    6. Check email quotas (some providers limit sends per day)
+  </Accordion>
+
+  <Accordion title="TLS/SSL errors">
+    If you see TLS or SSL errors:
+    
+    **For port 587 (STARTTLS)**:
+    ```json
+    {
+      "smtpPort": 587,
+      "smtpUseTls": true,
+      "smtpUseSsl": false
+    }
+    ```
+
+    **For port 465 (SSL)**:
+    ```json
+    {
+      "smtpPort": 465,
+      "smtpUseTls": false,
+      "smtpUseSsl": true
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Emails marked as spam">
+    If bot replies are marked as spam:
+    
+    1. Use a proper `fromAddress` (not a personal email)
+    2. Add SPF/DKIM records if using custom domain
+    3. Avoid spammy content in replies
+    4. Don't send too many emails too quickly
+    5. Ask recipients to mark as "Not Spam"
+  </Accordion>
+</AccordionGroup>
+
+## Complete Example
+
+Full configuration with all options:
+
+```json
+{
+  "channels": {
+    "email": {
+      "enabled": true,
+      "consentGranted": true,
+      "imapHost": "imap.gmail.com",
+      "imapPort": 993,
+      "imapUsername": "my-nanobot@gmail.com",
+      "imapPassword": "abcd efgh ijkl mnop",
+      "smtpHost": "smtp.gmail.com",
+      "smtpPort": 587,
+      "smtpUsername": "my-nanobot@gmail.com",
+      "smtpPassword": "abcd efgh ijkl mnop",
+      "smtpUseTls": true,
+      "smtpUseSsl": false,
+      "fromAddress": "my-nanobot@gmail.com",
+      "allowFrom": ["your-real-email@gmail.com"],
+      "autoReplyEnabled": true
+    }
+  }
+}
+```
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="Configuration Overview" icon="gear" href="/configuration/channels">
+    Learn about channel configuration
+  </Card>
+  <Card title="Security Settings" icon="shield" href="/configuration/security">
+    Set up access control
+  </Card>
+</CardGroup>

@@ -1,97 +1,198 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "nanobot"
+description: "Ultra-lightweight personal AI assistant framework with 99% fewer lines of code"
 ---
 
-## Setting up
+<div style={{
+  background: 'linear-gradient(135deg, #fbd342 0%, #3b73a4 100%)',
+  padding: '60px 40px',
+  borderRadius: '8px',
+  textAlign: 'center',
+  marginBottom: '40px'
+}}>
+  <h1 style={{
+    fontSize: '48px',
+    fontWeight: '700',
+    color: '#ffffff',
+    marginBottom: '16px',
+    textShadow: '0 2px 4px rgba(0,0,0,0.1)'
+  }}>
+    🐈 nanobot
+  </h1>
+  <p style={{
+    fontSize: '24px',
+    color: '#ffffff',
+    marginBottom: '32px',
+    maxWidth: '800px',
+    margin: '0 auto'
+  }}>
+    The ultra-lightweight personal AI assistant framework inspired by OpenClaw
+  </p>
+  <div style={{display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap'}}>
+    <a href="/quickstart" style={{
+      background: '#ffffff',
+      color: '#0b6dbf',
+      padding: '12px 32px',
+      borderRadius: '4px',
+      textDecoration: 'none',
+      fontWeight: '600',
+      display: 'inline-block'
+    }}>
+      Get Started
+    </a>
+    <a href="https://github.com/HKUDS/nanobot" style={{
+      background: 'rgba(255,255,255,0.2)',
+      color: '#ffffff',
+      padding: '12px 32px',
+      borderRadius: '4px',
+      textDecoration: 'none',
+      fontWeight: '600',
+      display: 'inline-block',
+      border: '2px solid #ffffff'
+    }}>
+      View on GitHub
+    </a>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+## Why nanobot?
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+nanobot delivers core agent functionality with **99% fewer lines of code** than OpenClaw. It's designed to be:
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Ultra-Lightweight" icon="feather">
+    Just ~4,000 lines of core agent code — minimal footprint means faster startup and quicker iterations
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Research-Ready" icon="flask">
+    Clean, readable code that's easy to understand, modify, and extend for research projects
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Lightning Fast" icon="bolt">
+    Lower resource usage and minimal overhead for production deployments
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Easy to Use" icon="rocket">
+    One-click deployment — initialize, configure, and start chatting in under 2 minutes
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Key Features
 
-Everything you need to create world-class documentation.
+<CardGroup cols={3}>
+  <Card title="Multi-Provider LLM" icon="brain">
+    Support for 15+ LLM providers including OpenRouter, Anthropic, OpenAI, DeepSeek, and more
+  </Card>
+  <Card title="10+ Chat Platforms" icon="comments">
+    Telegram, Discord, WhatsApp, Feishu, Slack, DingTalk, QQ, Email, Matrix, and Mochat
+  </Card>
+  <Card title="Extensible Skills" icon="puzzle-piece">
+    Compatible with OpenClaw skills — GitHub, weather, web search, summarization, and more
+  </Card>
+  <Card title="MCP Support" icon="plug">
+    Model Context Protocol integration for external tool servers
+  </Card>
+  <Card title="Built-in Tools" icon="wrench">
+    Shell execution, filesystem operations, web fetching, message routing, and subagent spawning
+  </Card>
+  <Card title="Persistent Memory" icon="database">
+    Session management and long-term memory storage
+  </Card>
+  <Card title="Scheduled Tasks" icon="clock">
+    Cron-based scheduling and periodic heartbeat tasks
+  </Card>
+  <Card title="OAuth Providers" icon="key">
+    Support for OpenAI Codex and GitHub Copilot with OAuth authentication
+  </Card>
+  <Card title="Secure by Default" icon="shield">
+    Workspace sandboxing and security controls built-in
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Quick Example
 
-## Need inspiration?
+Get up and running in three simple steps:
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install nanobot">
+    <CodeGroup>
+    ```bash pip
+    pip install nanobot-ai
+    ```
+    ```bash uv
+    uv tool install nanobot-ai
+    ```
+    ```bash source
+    git clone https://github.com/HKUDS/nanobot.git
+    cd nanobot
+    pip install -e .
+    ```
+    </CodeGroup>
+  </Step>
+  
+  <Step title="Initialize and configure">
+    ```bash
+    nanobot onboard
+    ```
+    
+    Edit `~/.nanobot/config.json` to add your API key:
+    
+    ```json
+    {
+      "providers": {
+        "openrouter": {
+          "apiKey": "sk-or-v1-xxx"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "anthropic/claude-opus-4-5",
+          "provider": "openrouter"
+        }
+      }
+    }
+    ```
+  </Step>
+  
+  <Step title="Start chatting">
+    ```bash
+    nanobot agent
+    ```
+    
+    That's it! You now have a working AI assistant.
+  </Step>
+</Steps>
+
+## What's Next?
+
+<CardGroup cols={2}>
+  <Card title="Installation Guide" icon="download" href="/installation">
+    Detailed installation instructions for all platforms
+  </Card>
+  <Card title="Quickstart Tutorial" icon="play" href="/quickstart">
+    Get your first agent running in 2 minutes
+  </Card>
+  <Card title="Architecture Overview" icon="sitemap" href="/concepts/architecture">
+    Learn how nanobot works under the hood
+  </Card>
+  <Card title="Configuration Guide" icon="gear" href="/configuration/overview">
+    Configure providers, channels, and security settings
+  </Card>
+  <Card title="Chat Channels" icon="comments" href="/channels/overview">
+    Connect nanobot to Telegram, Discord, WhatsApp, and more
+  </Card>
+  <Card title="Skills System" icon="puzzle-piece" href="/skills/overview">
+    Extend nanobot with custom skills and tools
+  </Card>
+</CardGroup>
+
+## Community
+
+<CardGroup cols={3}>
+  <Card title="GitHub" icon="github" href="https://github.com/HKUDS/nanobot">
+    View source code and contribute
+  </Card>
+  <Card title="Discord" icon="discord" href="https://discord.gg/MnCvHqpUGB">
+    Join our Discord community
+  </Card>
+  <Card title="PyPI" icon="python" href="https://pypi.org/project/nanobot-ai/">
+    View package on PyPI
+  </Card>
+</CardGroup>

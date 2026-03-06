@@ -1,80 +1,689 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get your first conversation running in 2 minutes
 ---
 
-## Get started in three steps
+## Overview
 
-Get your documentation site running locally and make your first customization.
-
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+This guide walks you through setting up nanobot from scratch to having your first conversation. We'll use **OpenRouter** as the LLM provider (recommended for global users) and configure optional web search capabilities.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  **Time to complete**: ~2 minutes
+  
+  **Prerequisites**: 
+  - Python ≥3.11 installed
+  - nanobot installed (see [Installation](/installation))
 </Note>
+
+## Step-by-Step Setup
+
+<Steps>
+  <Step title="Initialize nanobot">
+    Run the onboarding command to create configuration files and workspace:
+
+    ```bash
+    nanobot onboard
+    ```
+
+    This creates:
+    - **`~/.nanobot/config.json`** - Main configuration file
+    - **`~/.nanobot/workspace/`** - Working directory for agent files
+    - **`~/.nanobot/workspace/MEMORY.md`** - Persistent memory across conversations
+    - **`~/.nanobot/workspace/HEARTBEAT.md`** - Periodic task definitions
+
+    You should see:
+    ```
+    ✓ Created config at /home/user/.nanobot/config.json
+    ✓ Created workspace at /home/user/.nanobot/workspace
+    
+    🐈 nanobot is ready!
+    
+    Next steps:
+      1. Add your API key to ~/.nanobot/config.json
+         Get one at: https://openrouter.ai/keys
+      2. Chat: nanobot agent -m "Hello!"
+    ```
+  </Step>
+
+  <Step title="Get API keys">
+    nanobot needs an LLM provider to function. We recommend **OpenRouter** for global access to all major models:
+
+    <Tabs>
+      <Tab title="OpenRouter (Recommended)">
+        **Why OpenRouter?**
+        - Access to all major models (Claude, GPT-4, Gemini, etc.)
+        - Pay-as-you-go pricing
+        - No separate API keys needed for each provider
+
+        **Get your API key:**
+        1. Visit [openrouter.ai/keys](https://openrouter.ai/keys)
+        2. Sign up or log in
+        3. Create a new API key
+        4. Copy the key (starts with `sk-or-v1-`)
+      </Tab>
+
+      <Tab title="Anthropic (Claude Direct)">
+        **For Claude direct access:**
+        1. Visit [console.anthropic.com](https://console.anthropic.com)
+        2. Create an account
+        3. Go to API Keys section
+        4. Generate a new key
+        5. Copy the key (starts with `sk-ant-`)
+
+        <Note>
+          Direct Anthropic access gives you the latest Claude models but requires a separate API key.
+        </Note>
+      </Tab>
+
+      <Tab title="OpenAI (GPT Direct)">
+        **For GPT direct access:**
+        1. Visit [platform.openai.com](https://platform.openai.com)
+        2. Create an account
+        3. Go to API Keys section
+        4. Generate a new secret key
+        5. Copy the key (starts with `sk-`)
+      </Tab>
+
+      <Tab title="Other Providers">
+        nanobot supports many providers:
+        - **DeepSeek**: [platform.deepseek.com](https://platform.deepseek.com)
+        - **Groq**: [console.groq.com](https://console.groq.com)
+        - **Google Gemini**: [aistudio.google.com](https://aistudio.google.com)
+        - **Local (vLLM)**: No API key needed for local models
+
+        See [Providers documentation](/configuration/providers) for complete list.
+      </Tab>
+    </Tabs>
+
+    **Optional: Get Brave Search API key** (for web search)
+    1. Visit [brave.com/search/api](https://brave.com/search/api)
+    2. Sign up for free tier (2,000 queries/month)
+    3. Copy your API key
+  </Step>
+
+  <Step title="Configure your API keys">
+    Open the config file in your editor:
+
+    ```bash
+    # Linux/macOS
+    nano ~/.nanobot/config.json
+    # or
+    vim ~/.nanobot/config.json
+
+    # Windows
+    notepad %USERPROFILE%\.nanobot\config.json
+    ```
+
+    Add your API keys by **merging** these sections into the existing config:
+
+    <CodeGroup>
+    ```json OpenRouter
+    {
+      "providers": {
+        "openrouter": {
+          "apiKey": "sk-or-v1-your-key-here"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "anthropic/claude-opus-4-5",
+          "provider": "openrouter"
+        }
+      },
+      "tools": {
+        "web": {
+          "search": {
+            "apiKey": "your-brave-api-key-here"
+          }
+        }
+      }
+    }
+    ```
+
+    ```json Anthropic Direct
+    {
+      "providers": {
+        "anthropic": {
+          "apiKey": "sk-ant-your-key-here"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "claude-opus-4-5",
+          "provider": "anthropic"
+        }
+      }
+    }
+    ```
+
+    ```json OpenAI Direct
+    {
+      "providers": {
+        "openai": {
+          "apiKey": "sk-your-key-here"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "gpt-4o",
+          "provider": "openai"
+        }
+      }
+    }
+    ```
+
+    ```json Local vLLM
+    {
+      "providers": {
+        "vllm": {
+          "apiKey": "dummy",
+          "apiBase": "http://localhost:8000/v1"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "meta-llama/Llama-3.1-8B-Instruct",
+          "provider": "vllm"
+        }
+      }
+    }
+    ```
+    </CodeGroup>
+
+    <Warning>
+      **Important**: Only merge the sections shown above into your existing config. Don't replace the entire file, as it contains other important settings.
+    </Warning>
+
+    <Tip>
+      The `tools.web.search.apiKey` field is **optional**. Web search will only work if you provide a Brave Search API key. All other features work without it.
+    </Tip>
+  </Step>
+
+  <Step title="Start chatting!">
+    You're all set! Start your first conversation:
+
+    <CodeGroup>
+    ```bash Single Message
+    nanobot agent -m "Hello! What can you help me with?"
+    ```
+
+    ```bash Interactive Mode
+    nanobot agent
+    ```
+    </CodeGroup>
+
+    **Single message mode** sends one message and exits:
+    ```bash
+    $ nanobot agent -m "What's 2+2?"
+    ⠋ nanobot is thinking...
+    
+    🐈 nanobot
+    2 + 2 = 4
+    ```
+
+    **Interactive mode** starts a persistent conversation:
+    ```bash
+    $ nanobot agent
+    🐈 Interactive mode (type exit or Ctrl+C to quit)
+    
+    You: Hello!
+    ⠋ nanobot is thinking...
+    
+    🐈 nanobot
+    Hello! I'm nanobot, your personal AI assistant. I can help you with:
+    - File operations and code editing
+    - Web search and research
+    - Task scheduling and reminders
+    - Running shell commands
+    - And much more!
+    
+    What would you like to work on today?
+    
+    You: _
+    ```
+
+    <Note>
+      To exit interactive mode, type `exit`, `quit`, or press `Ctrl+C`.
+    </Note>
+  </Step>
+</Steps>
+
+## Common First Tasks
+
+Now that nanobot is running, try these common tasks to explore its capabilities:
+
+<CardGroup cols={2}>
+  <Card title="File Operations" icon="file">
+    ```bash
+    nanobot agent -m "Create a file called test.txt with 'Hello World'"
+    ```
+    
+    nanobot can read, write, edit, and search files in your workspace.
+  </Card>
+
+  <Card title="Web Search" icon="magnifying-glass">
+    ```bash
+    nanobot agent -m "Search for the latest AI news"
+    ```
+    
+    Requires Brave Search API key configured in Step 3.
+  </Card>
+
+  <Card title="Code Generation" icon="code">
+    ```bash
+    nanobot agent -m "Write a Python function to calculate fibonacci numbers"
+    ```
+    
+    Generate, review, and save code directly to files.
+  </Card>
+
+  <Card title="Shell Commands" icon="terminal">
+    ```bash
+    nanobot agent -m "List all Python files in the current directory"
+    ```
+    
+    Execute shell commands safely within workspace boundaries.
+  </Card>
+</CardGroup>
+
+### Example: Multi-Step Task
+
+Try a complex task that demonstrates nanobot's multi-step reasoning:
+
+```bash
+nanobot agent -m "Create a simple FastAPI server with a health check endpoint, save it to server.py, and show me how to run it"
+```
+
+The agent will:
+1. Generate the FastAPI code
+2. Save it to `server.py` in your workspace
+3. Provide instructions to run the server
+
+### Example: Scheduled Tasks
+
+Set up a recurring reminder:
+
+```bash
+nanobot agent -m "Remind me every day at 9 AM to review my tasks"
+```
+
+The agent will:
+1. Create a cron job for the reminder
+2. Store it in the cron service
+3. Execute it daily at 9 AM (requires gateway running)
+
+<Note>
+  Scheduled tasks require the **gateway** to be running. See [Running 24/7](#running-24-7) section below.
+</Note>
+
+## Configuration Examples
+
+Here are complete configuration examples for common setups:
+
+<AccordionGroup>
+  <Accordion title="Minimal Setup (OpenRouter Only)">
+    ```json
+    {
+      "providers": {
+        "openrouter": {
+          "apiKey": "sk-or-v1-your-key-here"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "anthropic/claude-opus-4-5",
+          "provider": "openrouter",
+          "temperature": 0.1,
+          "maxTokens": 4096,
+          "maxToolIterations": 40
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="With Web Search (OpenRouter + Brave)">
+    ```json
+    {
+      "providers": {
+        "openrouter": {
+          "apiKey": "sk-or-v1-your-key-here"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "anthropic/claude-opus-4-5",
+          "provider": "openrouter"
+        }
+      },
+      "tools": {
+        "web": {
+          "search": {
+            "apiKey": "your-brave-api-key-here"
+          }
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Multi-Provider Setup">
+    ```json
+    {
+      "providers": {
+        "openrouter": {
+          "apiKey": "sk-or-v1-your-key-here"
+        },
+        "anthropic": {
+          "apiKey": "sk-ant-your-key-here"
+        },
+        "openai": {
+          "apiKey": "sk-your-openai-key-here"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "anthropic/claude-opus-4-5",
+          "provider": "openrouter"
+        }
+      },
+      "tools": {
+        "web": {
+          "search": {
+            "apiKey": "your-brave-api-key-here"
+          }
+        }
+      }
+    }
+    ```
+    
+    You can switch models on-the-fly by changing the `model` field or using different model names in the CLI.
+  </Accordion>
+
+  <Accordion title="Workspace Sandboxing (Production)">
+    ```json
+    {
+      "providers": {
+        "openrouter": {
+          "apiKey": "sk-or-v1-your-key-here"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "anthropic/claude-opus-4-5",
+          "provider": "openrouter",
+          "workspace": "/home/user/.nanobot/workspace"
+        }
+      },
+      "tools": {
+        "restrictToWorkspace": true,
+        "exec": {
+          "pathAppend": ""
+        }
+      }
+    }
+    ```
+    
+    <Tip>
+      `restrictToWorkspace: true` prevents the agent from accessing files outside the workspace directory. Recommended for production deployments.
+    </Tip>
+  </Accordion>
+</AccordionGroup>
+
+## Running 24/7
+
+To enable scheduled tasks, heartbeat monitoring, and chat channel integrations, run the **gateway**:
+
+```bash
+nanobot gateway
+```
+
+The gateway:
+- ✅ Keeps the agent running continuously
+- ✅ Processes messages from Telegram, Discord, etc.
+- ✅ Executes scheduled cron jobs
+- ✅ Runs periodic heartbeat tasks every 30 minutes
+
+**Gateway output:**
+```
+🐈 Starting nanobot gateway on port 18790...
+✓ Channels enabled: telegram
+✓ Cron: 3 scheduled jobs
+✓ Heartbeat: every 1800s
+```
+
+<Tip>
+  Run the gateway in the background or as a system service for 24/7 operation. See [Linux Service Setup](#linux-service-setup) below.
+</Tip>
+
+### Linux Service Setup
+
+To run the gateway as a systemd service that starts automatically:
+
+<Steps>
+  <Step title="Find nanobot path">
+    ```bash
+    which nanobot
+    # Example output: /home/user/.local/bin/nanobot
+    ```
+  </Step>
+
+  <Step title="Create service file">
+    Create `~/.config/systemd/user/nanobot-gateway.service`:
+
+    ```ini
+    [Unit]
+    Description=Nanobot Gateway
+    After=network.target
+
+    [Service]
+    Type=simple
+    ExecStart=%h/.local/bin/nanobot gateway
+    Restart=always
+    RestartSec=10
+    NoNewPrivileges=yes
+    ProtectSystem=strict
+    ReadWritePaths=%h
+
+    [Install]
+    WantedBy=default.target
+    ```
+  </Step>
+
+  <Step title="Enable and start">
+    ```bash
+    systemctl --user daemon-reload
+    systemctl --user enable --now nanobot-gateway
+    ```
+
+    Enable lingering to keep it running after logout:
+    ```bash
+    loginctl enable-linger $USER
+    ```
+  </Step>
+
+  <Step title="Manage service">
+    ```bash
+    # Check status
+    systemctl --user status nanobot-gateway
+
+    # View logs
+    journalctl --user -u nanobot-gateway -f
+
+    # Restart after config changes
+    systemctl --user restart nanobot-gateway
+
+    # Stop service
+    systemctl --user stop nanobot-gateway
+    ```
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Error: No API key configured">
+    **Problem**: You see this error when running `nanobot agent`:
+    ```
+    Error: No API key configured.
+    Set one in ~/.nanobot/config.json under providers section
+    ```
+
+    **Solution**: Make sure you've added your API key to the config file:
+    ```json
+    {
+      "providers": {
+        "openrouter": {
+          "apiKey": "sk-or-v1-your-actual-key"
+        }
+      }
+    }
+    ```
+
+    Verify with:
+    ```bash
+    cat ~/.nanobot/config.json | grep apiKey
+    ```
+  </Accordion>
+
+  <Accordion title="Model not responding / Timeout">
+    **Problem**: The agent hangs or times out when processing requests.
+
+    **Possible causes**:
+    1. **Invalid API key**: Check that your key is correct
+    2. **Network issues**: Test connectivity to the provider
+    3. **Model unavailable**: Try a different model
+
+    **Solutions**:
+
+    Check provider status:
+    ```bash
+    nanobot status
+    ```
+
+    Test with a different model:
+    ```json
+    {
+      "agents": {
+        "defaults": {
+          "model": "anthropic/claude-sonnet-4"
+        }
+      }
+    }
+    ```
+
+    Enable debug logs:
+    ```bash
+    nanobot agent --logs -m "Hello"
+    ```
+  </Accordion>
+
+  <Accordion title="Web search not working">
+    **Problem**: Agent says "web search not available" or searches fail.
+
+    **Solution**: Add Brave Search API key to config:
+    ```json
+    {
+      "tools": {
+        "web": {
+          "search": {
+            "apiKey": "your-brave-api-key-here"
+          }
+        }
+      }
+    }
+    ```
+
+    Get a free API key at [brave.com/search/api](https://brave.com/search/api).
+  </Accordion>
+
+  <Accordion title="Can't access files outside workspace">
+    **Problem**: Agent can't read/write files in other directories.
+
+    **Cause**: `restrictToWorkspace: true` in config (security feature).
+
+    **Solutions**:
+
+    **Option 1**: Work within the workspace
+    ```bash
+    cd ~/.nanobot/workspace
+    nanobot agent -m "Create a file test.txt"
+    ```
+
+    **Option 2**: Disable restriction (not recommended for production)
+    ```json
+    {
+      "tools": {
+        "restrictToWorkspace": false
+      }
+    }
+    ```
+
+    **Option 3**: Change workspace directory
+    ```json
+    {
+      "agents": {
+        "defaults": {
+          "workspace": "/path/to/your/project"
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Interactive mode exits immediately">
+    **Problem**: `nanobot agent` starts but exits right away.
+
+    **Possible causes**:
+    1. **Ctrl+D pressed**: EOF signal exits the session
+    2. **Piped input**: Interactive mode requires a TTY
+
+    **Solution**: Run directly in terminal (not through pipes)
+    ```bash
+    nanobot agent
+    ```
+
+    For non-interactive usage, use single-message mode:
+    ```bash
+    nanobot agent -m "Your message here"
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+Now that you have nanobot running, explore more features:
+
+<CardGroup cols={2}>
+  <Card title="Connect Chat Channels" icon="comments" href="/channels/overview">
+    Set up Telegram, Discord, WhatsApp, and more
+  </Card>
+
+  <Card title="Configure Providers" icon="plug" href="/configuration/providers">
+    Add more LLM providers and switch between models
+  </Card>
+
+  <Card title="Explore Tools" icon="wrench" href="/concepts/tools">
+    Learn about built-in tools and MCP integration
+  </Card>
+
+  <Card title="Advanced Configuration" icon="sliders" href="/configuration/overview">
+    Fine-tune temperature, tokens, memory, and more
+  </Card>
+</CardGroup>
+
+<CardGroup cols={2}>
+  <Card title="GitHub Repository" icon="github" href="https://github.com/HKUDS/nanobot">
+    Star the repo and check out the source code
+  </Card>
+
+  <Card title="Community Support" icon="discord" href="https://discord.gg/MnCvHqpUGB">
+    Join the Discord server for help and discussions
+  </Card>
+</CardGroup>
+
+---
+
+<Tip>
+  **Pro tip**: nanobot's configuration is hot-reloadable. For the gateway, restart it after config changes with `systemctl --user restart nanobot-gateway`. For CLI mode, changes take effect on next run.
+</Tip>

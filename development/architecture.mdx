@@ -1,0 +1,538 @@
+---
+title: Architecture
+description: Understanding nanobot's internal architecture
+---
+
+## Overview
+
+nanobot is designed to be **ultra-lightweight** (~10,000 total lines, ~4,000 core agent lines) while delivering full AI agent capabilities.
+
+## Core Philosophy
+
+### Design Principles
+
+1. **Simplicity**: Every line of code should be necessary and understandable
+2. **Modularity**: Components are loosely coupled and independently replaceable
+3. **Extensibility**: Easy to add new providers, channels, and tools
+4. **Research-Ready**: Clean, readable code for experimentation and learning
+
+### Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                         Channels                            │
+│  Telegram │ Discord │ WhatsApp │ Feishu │ Email │ ...      │
+└─────────────┬───────────────────────────────────────────────┘
+              │
+              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                       Message Bus                            │
+│              (InboundMessage ↔ OutboundMessage)             │
+└─────────────┬───────────────────────────────────────────────┘
+              │
+              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                       Agent Loop                             │
+│  ┌──────────────────────────────────────────────────────┐  │
+│  │  1. Receive message                                   │  │
+│  │  2. Build context (history + memory + skills)        │  │
+│  │  3. Call LLM                                          │  │
+│  │  4. Execute tools                                     │  │
+│  │  5. Send response                                     │  │
+│  └──────────────────────────────────────────────────────┘  │
+└─────────────┬───────────────────────────────────────────────┘
+              │
+    ┌─────────┼─────────┬─────────────┐
+    ▼         ▼         ▼             ▼
+┌────────┐ ┌──────┐ ┌────────┐  ┌─────────┐
+│Provider│ │Tools │ │Session │  │ Memory  │
+│ (LLM)  │ │      │ │Manager │  │  Store  │
+└────────┘ └──────┘ └────────┘  └─────────┘
+```
+
+## Component Architecture
+
+### 1. Channels (`nanobot/channels/`)
+
+**Purpose**: Connect nanobot to chat platforms.
+
+**Pattern**: All channels implement `BaseChannel`:
+
+```python
+class BaseChannel(ABC):
+    async def start(self) -> None:
+        """Connect and start listening."""
+    
+    async def send(self, msg: OutboundMessage) -> None:
+        """Send a message to the platform."""
+    
+    async def stop(self) -> None:
+        """Clean up and disconnect."""
+```
+
+**Available Channels**:
+- `telegram.py` - Telegram bot (polling)
+- `discord.py` - Discord bot (WebSocket)
+- `whatsapp.py` - WhatsApp (via bridge)
+- `feishu.py` - Feishu/Lark (WebSocket)
+- `email.py` - Email (IMAP/SMTP)
+- `slack.py` - Slack (Socket Mode)
+- `qq.py` - QQ (WebSocket)
+- `dingtalk.py` - DingTalk (Stream Mode)
+- `matrix.py` - Matrix/Element (E2EE support)
+- `mochat.py` - Mochat/Claw IM (Socket.IO)
+
+**Key Features**:
+- Access control via `allowFrom` lists
+- Media handling (images, voice, files)
+- Typing indicators and reactions
+- Thread/group support
+
+### 2. Message Bus (`nanobot/bus/`)
+
+**Purpose**: Decouple channels from agent logic.
+
+**Key Classes**:
+
+```python
+class InboundMessage:
+    channel: str       # "telegram", "discord", etc.
+    sender_id: str     # User identifier
+    chat_id: str       # Chat/thread identifier
+    content: str       # Message text
+    media: list[str]   # Media file paths
+    metadata: dict     # Channel-specific data
+
+class OutboundMessage:
+    channel: str
+    chat_id: str
+    content: str
+    media: list[str]
+    metadata: dict
+
+class MessageBus:
+    async def publish_inbound(msg: InboundMessage)
+    async def publish_outbound(msg: OutboundMessage)
+```
+
+**Flow**:
+1. Channel receives message from platform
+2. Channel publishes `InboundMessage` to bus
+3. AgentLoop processes message
+4. AgentLoop publishes `OutboundMessage` to bus
+5. Channel sends message to platform
+
+### 3. Agent Loop (`nanobot/agent/loop.py`)
+
+**Purpose**: Core processing engine.
+
+**Main Loop**:
+
+```python
+while iterations < max_iterations:
+    # 1. Build context
+    context = context_builder.build(
+        history=session.history,
+        memory=memory_store.get(),
+        skills=skills_loader.load()
+    )
+    
+    # 2. Call LLM
+    response = await provider.chat(
+        messages=context,
+        tools=tool_registry.get_schemas(),
+        model=model
+    )
+    
+    # 3. Execute tools
+    if response.has_tool_calls:
+        results = await execute_tools(response.tool_calls)
+        session.add_tool_results(results)
+        continue  # Loop back to LLM
+    
+    # 4. Send response
+    await bus.publish_outbound(OutboundMessage(...))
+    break
+```
+
+**Key Features**:
+- Session management (per user/chat)
+- Memory integration (MEMORY.md)
+- Skill loading (from `~/.nanobot/skills/`)
+- Tool execution with timeouts
+- Subagent spawning for background tasks
+- MCP server integration
+
+### 4. Providers (`nanobot/providers/`)
+
+**Purpose**: Abstract LLM API differences.
+
+**Pattern**: All providers implement `LLMProvider`:
+
+```python
+class LLMProvider(ABC):
+    async def chat(
+        messages: list[dict],
+        tools: list[dict] | None,
+        model: str,
+        max_tokens: int,
+        temperature: float
+    ) -> LLMResponse:
+        """Send a chat completion request."""
+```
+
+**Implementations**:
+- `litellm_provider.py` - LiteLLM wrapper (most providers)
+- `custom_provider.py` - Direct OpenAI-compatible API
+- `openai_codex_provider.py` - OAuth-based providers
+
+**Registry Pattern** (`registry.py`):
+
+```python
+ProviderSpec(
+    name="deepseek",
+    keywords=("deepseek",),
+    env_key="DEEPSEEK_API_KEY",
+    litellm_prefix="deepseek",
+    ...
+)
+```
+
+Adding a provider requires:
+1. Add `ProviderSpec` to `PROVIDERS` tuple
+2. Add config field to `ProvidersConfig`
+
+No if-elif chains needed!
+
+### 5. Tools (`nanobot/agent/tools/`)
+
+**Purpose**: Give the agent capabilities.
+
+**Built-in Tools**:
+- `shell.py` - Execute shell commands
+- `filesystem.py` - Read/write/edit/list files
+- `web.py` - Web search and fetch
+- `spawn.py` - Create background subagents
+- `cron.py` - Schedule tasks
+- `message.py` - Send messages to channels
+- `mcp.py` - Model Context Protocol servers
+
+**Pattern**: All tools implement `BaseTool`:
+
+```python
+class BaseTool(ABC):
+    @abstractmethod
+    async def execute(self, **kwargs) -> str:
+        """Execute the tool and return result."""
+    
+    @abstractmethod
+    def get_schema(self) -> dict:
+        """Return JSON schema for the tool."""
+```
+
+**Tool Registry**:
+
+```python
+registry = ToolRegistry()
+registry.register(ExecTool())
+registry.register(ReadFileTool())
+# ...
+
+schemas = registry.get_schemas()  # For LLM
+result = await registry.execute("exec", {"command": "ls"})  # Execute
+```
+
+### 6. Session Management (`nanobot/session/`)
+
+**Purpose**: Track conversation history per user/chat.
+
+```python
+class Session:
+    history: list[dict]  # OpenAI message format
+    
+    def add_user_message(content: str, media: list)
+    def add_assistant_message(content: str)
+    def add_tool_call(name: str, args: dict)
+    def add_tool_result(call_id: str, result: str)
+    def save()  # Persist to ~/.nanobot/sessions/{session_id}.json
+```
+
+**Features**:
+- Per-user sessions (isolated history)
+- Thread-scoped sessions (Discord/Slack threads)
+- Automatic persistence
+- Session reset via `/new` command
+
+### 7. Memory (`nanobot/agent/memory.py`)
+
+**Purpose**: Long-term persistent memory.
+
+**Implementation**:
+- Stored in `~/.nanobot/workspace/MEMORY.md`
+- Agent can read/update via prompts
+- Markdown format for human readability
+- Injected into every context
+
+**Usage Pattern**:
+
+```markdown
+## Important Facts
+- User's name: Alice
+- Preferred language: Python
+- Timezone: UTC-8
+
+## Ongoing Tasks
+- Building a web scraper
+- Learning about asyncio
+```
+
+### 8. Context Builder (`nanobot/agent/context.py`)
+
+**Purpose**: Assemble prompts for the LLM.
+
+**Context Structure**:
+
+```python
+[
+    {"role": "system", "content": system_prompt},
+    {"role": "system", "content": memory_content},
+    {"role": "system", "content": skills_content},
+    ...session.history,  # Previous messages
+    {"role": "user", "content": current_message}
+]
+```
+
+**Features**:
+- Token counting and truncation
+- Skill injection
+- Memory injection
+- Tool schema formatting
+
+### 9. Cron Service (`nanobot/cron/`)
+
+**Purpose**: Schedule periodic tasks.
+
+**Features**:
+- Natural language scheduling ("every day at 9am")
+- Persistent job storage (`~/.nanobot/workspace/cron/jobs.json`)
+- Agent can create/list/delete jobs via `CronTool`
+
+**Example**:
+
+```json
+{
+  "jobs": [
+    {
+      "id": "abc123",
+      "description": "Check weather",
+      "schedule": "0 9 * * *",
+      "task": "Fetch weather and send summary"
+    }
+  ]
+}
+```
+
+### 10. Heartbeat (`nanobot/heartbeat/`)
+
+**Purpose**: Proactive task execution.
+
+**How It Works**:
+1. Gateway wakes up every 30 minutes
+2. Reads `~/.nanobot/workspace/HEARTBEAT.md`
+3. If file has tasks, spawns agent to execute them
+4. Results sent to most recent chat channel
+
+**Example HEARTBEAT.md**:
+
+```markdown
+## Periodic Tasks
+- [ ] Check for urgent emails
+- [ ] Review GitHub notifications
+```
+
+## Data Flow Example
+
+User sends "What's the weather?" via Telegram:
+
+```
+1. TelegramChannel receives update
+   ├─ Downloads any media
+   ├─ Checks allowFrom access control
+   └─ Publishes InboundMessage to bus
+
+2. MessageBus routes to AgentLoop
+   └─ AgentLoop.process_message()
+
+3. AgentLoop builds context
+   ├─ Load session history
+   ├─ Load MEMORY.md
+   ├─ Load skills/*.md
+   └─ Add current message
+
+4. AgentLoop calls LLM
+   ├─ LiteLLMProvider.chat()
+   └─ Returns tool_call: web_search("weather")
+
+5. AgentLoop executes tool
+   ├─ ToolRegistry.execute("web_search", ...)
+   └─ Returns: "Sunny, 72°F"
+
+6. AgentLoop calls LLM again
+   └─ Returns: "It's sunny and 72°F today!"
+
+7. AgentLoop publishes OutboundMessage
+
+8. MessageBus routes to TelegramChannel
+
+9. TelegramChannel sends message
+   └─ bot.send_message(chat_id, "It's sunny...")
+```
+
+## Extension Points
+
+### Adding a New Channel
+
+1. Create `nanobot/channels/mychannel.py`
+2. Implement `BaseChannel`
+3. Add config to `config/schema.py`
+4. Register in `channels/manager.py`
+
+See [Adding Channels](/development/adding-channels) guide.
+
+### Adding a New Provider
+
+1. Add `ProviderSpec` to `providers/registry.py`
+2. Add config field to `config/schema.py`
+
+See [Adding Providers](/development/adding-providers) guide.
+
+### Adding a New Tool
+
+1. Create `nanobot/agent/tools/mytool.py`
+2. Implement `BaseTool`
+3. Register in `AgentLoop.__init__`
+
+```python
+class MyTool(BaseTool):
+    async def execute(self, param: str) -> str:
+        return f"Result: {param}"
+    
+    def get_schema(self) -> dict:
+        return {
+            "type": "function",
+            "function": {
+                "name": "my_tool",
+                "description": "Does something useful",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "param": {"type": "string"}
+                    },
+                    "required": ["param"]
+                }
+            }
+        }
+```
+
+## Performance Characteristics
+
+### Memory Usage
+
+- **Base**: ~50MB (Python runtime + libraries)
+- **Per session**: ~1KB (message history)
+- **Per channel**: ~5-10MB (WebSocket connections)
+
+### Startup Time
+
+- **CLI mode**: Less than 1 second
+- **Gateway mode**: 2-5 seconds (channel connections)
+
+### Response Time
+
+- **Network latency**: 10-50ms (channel → bus → agent)
+- **LLM latency**: 0.5-3 seconds (provider-dependent)
+- **Tool execution**: Varies by tool (shell: less than 1s, web: 1-5s)
+
+## Security Architecture
+
+### Access Control
+
+- **Channel-level**: `allowFrom` lists
+- **Tool-level**: `restrictToWorkspace` sandbox
+- **File operations**: Path validation and workspace restriction
+
+### Workspace Isolation
+
+When `restrictToWorkspace: true`:
+- All file operations restricted to `~/.nanobot/workspace/`
+- Shell commands allowed but file access controlled
+- Path traversal attempts blocked
+
+### API Key Management
+
+- Stored in `~/.nanobot/config.json` (600 permissions)
+- Never logged or exposed to users
+- Environment variables set per-request, not globally
+
+## Logging and Debugging
+
+### Log Levels
+
+```python
+logger.debug("Detailed info")      # Development
+logger.info("Normal operation")   # Production
+logger.warning("Unexpected")      # Issues
+logger.error("Failure")           # Errors
+```
+
+### Enable Debug Logging
+
+```bash
+# In Python code
+from loguru import logger
+logger.remove()
+logger.add(sys.stderr, level="DEBUG")
+
+# Or use agent with --logs flag
+nanobot agent --logs -m "Test"
+```
+
+## Testing Strategy
+
+Currently **manual testing** focused:
+
+1. **CLI testing**: `nanobot agent -m "..."`
+2. **Gateway testing**: Real channel integration
+3. **Provider testing**: Multiple LLM providers
+4. **Tool testing**: Execute each tool manually
+
+**Future**: Add unit tests for core components.
+
+## Performance Optimization
+
+### Current Optimizations
+
+- **Prompt caching**: Anthropic prompt caching support
+- **Session persistence**: Avoid re-reading from disk
+- **Tool timeouts**: Prevent hanging on slow operations
+- **Connection pooling**: Reuse HTTP connections
+
+### Future Optimizations
+
+- **Streaming responses**: Real-time output
+- **Parallel tool execution**: Run independent tools concurrently
+- **Message batching**: Reduce bus overhead
+
+## Code Metrics
+
+```bash
+# Count core agent lines
+bash core_agent_lines.sh
+# ~4,000 lines
+
+# Total project lines
+wc -l nanobot/**/*.py
+# ~10,000 lines
+```
+
+99% smaller than alternative agent frameworks!

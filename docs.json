@@ -1,122 +1,188 @@
 {
   "$schema": "https://mintlify.com/docs.json",
+  "name": "nanobot",
   "theme": "mint",
-  "name": "Mint Starter Kit",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#fbd342",
+    "light": "#3b73a4",
+    "dark": "#e4e3de"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://icons.duckduckgo.com/ip3/pypi.org.ico",
+  "logo": {
+    "light": "https://media.brand.dev/4bc74007-f6b1-49ae-bb02-98086c2a01d2.svg",
+    "dark": "https://media.brand.dev/4bc74007-f6b1-49ae-bb02-98086c2a01d2.svg"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/HKUDS/nanobot"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/HKUDS/nanobot"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/architecture",
+              "concepts/agent-loop",
+              "concepts/skills",
+              "concepts/tools",
+              "concepts/memory"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Configuration",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "configuration/overview",
+              "configuration/providers",
+              "configuration/channels",
+              "configuration/mcp",
+              "configuration/security"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Chat Channels",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "channels/overview",
+              "channels/telegram",
+              "channels/discord",
+              "channels/whatsapp",
+              "channels/feishu",
+              "channels/mochat",
+              "channels/slack",
+              "channels/dingtalk",
+              "channels/qq",
+              "channels/email",
+              "channels/matrix"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/docker",
+              "deployment/linux-service",
+              "deployment/multiple-instances"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/heartbeat",
+              "advanced/cron",
+              "advanced/subagents",
+              "advanced/oauth-providers"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Skills",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Skills System",
             "pages": [
-              "api-reference/introduction"
+              "skills/overview",
+              "skills/creating-skills",
+              "skills/clawhub"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Built-in Skills",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "skills/github",
+              "skills/weather",
+              "skills/summarize",
+              "skills/tmux",
+              "skills/memory-skill",
+              "skills/cron-skill"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "CLI Commands",
+            "pages": [
+              "api/cli/overview",
+              "api/cli/agent",
+              "api/cli/gateway",
+              "api/cli/onboard",
+              "api/cli/status",
+              "api/cli/channels",
+              "api/cli/provider"
+            ]
+          },
+          {
+            "group": "Agent API",
+            "pages": [
+              "api/agent/loop",
+              "api/agent/context",
+              "api/agent/memory",
+              "api/agent/skills"
+            ]
+          },
+          {
+            "group": "Tools",
+            "pages": [
+              "api/tools/shell",
+              "api/tools/filesystem",
+              "api/tools/web",
+              "api/tools/message",
+              "api/tools/spawn",
+              "api/tools/cron",
+              "api/tools/mcp"
+            ]
+          },
+          {
+            "group": "Configuration Schema",
+            "pages": [
+              "api/config/schema",
+              "api/config/providers",
+              "api/config/channels"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Development",
+        "groups": [
+          {
+            "group": "Contributing",
+            "pages": [
+              "development/contributing",
+              "development/architecture",
+              "development/adding-providers",
+              "development/adding-channels"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "development/project-structure",
+              "development/roadmap",
+              "development/changelog"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

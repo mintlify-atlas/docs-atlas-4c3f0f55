@@ -1,0 +1,350 @@
+---
+title: Provider Configuration
+description: Complete reference for LLM provider configuration and registry
+---
+
+## Overview
+
+Nanobot supports multiple LLM providers through a unified configuration system. The provider registry automatically detects the correct provider based on model names, API keys, or explicit configuration.
+
+## ProvidersConfig
+
+The root configuration object for all LLM providers.
+
+<ParamField path="custom" type="ProviderConfig" default="ProviderConfig()">
+  Custom OpenAI-compatible endpoint (direct, bypasses LiteLLM).
+</ParamField>
+
+<ParamField path="anthropic" type="ProviderConfig" default="ProviderConfig()">
+  Anthropic (Claude) provider configuration.
+</ParamField>
+
+<ParamField path="openai" type="ProviderConfig" default="ProviderConfig()">
+  OpenAI (GPT) provider configuration.
+</ParamField>
+
+<ParamField path="openrouter" type="ProviderConfig" default="ProviderConfig()">
+  OpenRouter gateway configuration.
+</ParamField>
+
+<ParamField path="deepseek" type="ProviderConfig" default="ProviderConfig()">
+  DeepSeek provider configuration.
+</ParamField>
+
+<ParamField path="groq" type="ProviderConfig" default="ProviderConfig()">
+  Groq provider configuration.
+</ParamField>
+
+<ParamField path="zhipu" type="ProviderConfig" default="ProviderConfig()">
+  Zhipu AI (GLM) provider configuration.
+</ParamField>
+
+<ParamField path="dashscope" type="ProviderConfig" default="ProviderConfig()">
+  DashScope (阿里云通义千问) provider configuration.
+</ParamField>
+
+<ParamField path="vllm" type="ProviderConfig" default="ProviderConfig()">
+  vLLM local deployment configuration.
+</ParamField>
+
+<ParamField path="gemini" type="ProviderConfig" default="ProviderConfig()">
+  Google Gemini provider configuration.
+</ParamField>
+
+<ParamField path="moonshot" type="ProviderConfig" default="ProviderConfig()">
+  Moonshot (Kimi) provider configuration.
+</ParamField>
+
+<ParamField path="minimax" type="ProviderConfig" default="ProviderConfig()">
+  MiniMax provider configuration.
+</ParamField>
+
+<ParamField path="aihubmix" type="ProviderConfig" default="ProviderConfig()">
+  AiHubMix gateway configuration.
+</ParamField>
+
+<ParamField path="siliconflow" type="ProviderConfig" default="ProviderConfig()">
+  SiliconFlow (硅基流动) gateway configuration.
+</ParamField>
+
+<ParamField path="volcengine" type="ProviderConfig" default="ProviderConfig()">
+  VolcEngine (火山引擎) gateway configuration.
+</ParamField>
+
+<ParamField path="openaiCodex" type="ProviderConfig" default="ProviderConfig()">
+  OpenAI Codex (OAuth) provider configuration.
+</ParamField>
+
+<ParamField path="githubCopilot" type="ProviderConfig" default="ProviderConfig()">
+  GitHub Copilot (OAuth) provider configuration.
+</ParamField>
+
+## ProviderConfig
+
+Individual provider configuration.
+
+<ParamField path="apiKey" type="str" default="">
+  API key for the provider. Can be set via environment variables.
+</ParamField>
+
+<ParamField path="apiBase" type="str | null" default="null">
+  Custom API base URL. If not specified, uses provider's default endpoint.
+</ParamField>
+
+<ParamField path="extraHeaders" type="dict[str, str] | null" default="null">
+  Custom HTTP headers to include in requests (e.g., `APP-Code` for AiHubMix).
+</ParamField>
+
+## Provider Registry
+
+The provider registry (`PROVIDERS`) defines metadata for each supported provider:
+
+### Provider Types
+
+**Standard Providers**: Directly supported by LiteLLM
+- Anthropic (Claude)
+- OpenAI (GPT)
+- DeepSeek
+- Gemini
+- And more
+
+**Gateways**: Route any model through a unified API
+- OpenRouter
+- AiHubMix
+- SiliconFlow
+- VolcEngine
+
+**Local Deployments**: Self-hosted models
+- vLLM
+- Ollama (via vLLM config)
+
+**OAuth Providers**: Use OAuth instead of API keys
+- OpenAI Codex
+- GitHub Copilot
+
+### ProviderSpec
+
+Each provider is defined by a `ProviderSpec` with the following attributes:
+
+<ParamField path="name" type="str">
+  Configuration field name (e.g., `dashscope`, `anthropic`).
+</ParamField>
+
+<ParamField path="keywords" type="tuple[str, ...]">
+  Model name keywords for auto-detection (lowercase).
+</ParamField>
+
+<ParamField path="envKey" type="str">
+  Environment variable name for API key (e.g., `ANTHROPIC_API_KEY`).
+</ParamField>
+
+<ParamField path="displayName" type="str">
+  Human-readable name shown in `nanobot status`.
+</ParamField>
+
+<ParamField path="litellmPrefix" type="str">
+  Prefix for LiteLLM routing (e.g., `deepseek/` → `deepseek/deepseek-chat`).
+</ParamField>
+
+<ParamField path="skipPrefixes" type="tuple[str, ...]">
+  Don't add prefix if model already starts with these.
+</ParamField>
+
+<ParamField path="envExtras" type="tuple[tuple[str, str], ...]">
+  Additional environment variables to set. Supports placeholders: `{api_key}`, `{api_base}`.
+</ParamField>
+
+<ParamField path="isGateway" type="bool">
+  If `true`, provider can route any model (OpenRouter, AiHubMix).
+</ParamField>
+
+<ParamField path="isLocal" type="bool">
+  If `true`, provider is a local deployment (vLLM).
+</ParamField>
+
+<ParamField path="detectByKeyPrefix" type="str">
+  Auto-detect by API key prefix (e.g., `sk-or-` for OpenRouter).
+</ParamField>
+
+<ParamField path="detectByBaseKeyword" type="str">
+  Auto-detect by substring in `api_base` URL.
+</ParamField>
+
+<ParamField path="defaultApiBase" type="str">
+  Default API base URL if not specified in config.
+</ParamField>
+
+<ParamField path="stripModelPrefix" type="bool">
+  If `true`, strip provider prefix before re-prefixing (AiHubMix behavior).
+</ParamField>
+
+<ParamField path="modelOverrides" type="tuple[tuple[str, dict], ...]">
+  Per-model parameter overrides (e.g., Kimi K2.5 requires `temperature: 1.0`).
+</ParamField>
+
+<ParamField path="isOauth" type="bool">
+  If `true`, uses OAuth instead of API keys (OpenAI Codex, GitHub Copilot).
+</ParamField>
+
+<ParamField path="isDirect" type="bool">
+  If `true`, bypasses LiteLLM entirely (custom provider).
+</ParamField>
+
+<ParamField path="supportsPromptCaching" type="bool">
+  If `true`, provider supports prompt caching (Anthropic, OpenRouter).
+</ParamField>
+
+## Provider Matching
+
+Nanobot automatically selects the correct provider using this priority:
+
+1. **Explicit provider prefix**: `github-copilot/claude` → GitHub Copilot
+2. **Model name keywords**: `claude-opus` → Anthropic
+3. **API key prefix**: `sk-or-xxx` → OpenRouter
+4. **API base URL**: `https://openrouter.ai/...` → OpenRouter
+5. **Forced provider**: `provider: anthropic` in config
+6. **Fallback**: First available gateway with API key
+
+## Configuration Examples
+
+### Multiple Providers
+
+```yaml
+providers:
+  anthropic:
+    apiKey: ${ANTHROPIC_API_KEY}
+  
+  openai:
+    apiKey: ${OPENAI_API_KEY}
+  
+  openrouter:
+    apiKey: ${OPENROUTER_API_KEY}
+  
+  deepseek:
+    apiKey: ${DEEPSEEK_API_KEY}
+```
+
+### Custom API Base
+
+```yaml
+providers:
+  anthropic:
+    apiKey: sk-ant-xxx
+    apiBase: https://api.anthropic.com/v1  # Custom endpoint
+  
+  vllm:
+    apiKey: dummy  # Optional for local
+    apiBase: http://localhost:8000/v1
+```
+
+### Gateway with Custom Headers
+
+```yaml
+providers:
+  aihubmix:
+    apiKey: ${AIHUBMIX_KEY}
+    apiBase: https://aihubmix.com/v1
+    extraHeaders:
+      APP-Code: your-app-code
+```
+
+### OAuth Providers
+
+```yaml
+providers:
+  githubCopilot:
+    # No apiKey needed - uses OAuth flow
+    apiBase: ""  # Auto-detected
+  
+  openaiCodex:
+    # No apiKey needed - uses OAuth flow
+    apiBase: https://chatgpt.com/backend-api
+```
+
+## Environment Variables
+
+Providers can be configured via environment variables:
+
+```bash
+# Standard format
+NANOBOT_PROVIDERS__ANTHROPIC__API_KEY=sk-ant-xxx
+NANOBOT_PROVIDERS__OPENAI__API_KEY=sk-xxx
+
+# With custom base
+NANOBOT_PROVIDERS__VLLM__API_BASE=http://localhost:8000/v1
+
+# Direct LiteLLM env vars (also supported)
+ANTHROPIC_API_KEY=sk-ant-xxx
+OPENAI_API_KEY=sk-xxx
+DEEPSEEK_API_KEY=sk-xxx
+```
+
+## Provider-Specific Notes
+
+### Anthropic
+- Supports prompt caching via `cache_control`
+- No prefix needed (`claude-opus-4-5` works directly)
+
+### OpenRouter
+- Auto-detected by `sk-or-` key prefix
+- Routes any model through unified API
+- Supports prompt caching
+
+### DeepSeek
+- Requires `deepseek/` prefix for LiteLLM
+- Models: `deepseek-chat`, `deepseek-reasoner`
+
+### Moonshot (Kimi)
+- Requires `moonshot/` prefix
+- Kimi K2.5 enforces `temperature >= 1.0`
+- Default base: `https://api.moonshot.ai/v1` (international)
+- Use `https://api.moonshot.cn/v1` for China region
+
+### Zhipu AI
+- Uses `zai/` prefix for LiteLLM
+- Also sets `ZHIPUAI_API_KEY` env var for compatibility
+
+### AiHubMix
+- Gateway that strips provider prefixes
+- Example: `anthropic/claude-3` → `claude-3` → `openai/claude-3`
+- Requires `APP-Code` header for some configurations
+
+### vLLM (Local)
+- For self-hosted models
+- Uses `hosted_vllm/` prefix
+- Requires `api_base` configuration
+
+### GitHub Copilot
+- OAuth-based (no API key)
+- Uses `github_copilot/` prefix
+- Models must be explicitly selected
+
+## Programmatic Access
+
+```python
+from nanobot.config.schema import Config
+from nanobot.providers.registry import find_by_model, find_gateway, PROVIDERS
+
+# Load config
+config = Config()
+
+# Get provider for model
+provider = config.get_provider("claude-opus-4-5")
+print(provider.api_key, provider.api_base)
+
+# Get provider name
+name = config.get_provider_name("deepseek-chat")
+print(name)  # "deepseek"
+
+# Find provider spec by model
+spec = find_by_model("claude-opus-4-5")
+print(spec.name, spec.litellm_prefix)
+
+# Find gateway by API key
+gateway = find_gateway(api_key="sk-or-xxx")
+print(gateway.name)  # "openrouter"
+
+# List all providers
+for spec in PROVIDERS:
+    print(f"{spec.label}: {spec.keywords}")
+```

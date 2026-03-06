@@ -1,0 +1,524 @@
+---
+title: Providers Configuration
+description: Configure LLM providers and API authentication
+---
+
+Providers are LLM services that power the nanobot agent. Each provider requires an API key and has specific configuration options.
+
+## Provider Auto-Detection
+
+Nanobot automatically detects the correct provider based on your model name:
+
+```json
+{
+  "agents": {
+    "defaults": {
+      "model": "anthropic/claude-opus-4-5",
+      "provider": "auto"
+    }
+  }
+}
+```
+
+The `provider` field can be:
+- `"auto"` — Auto-detect from model name (recommended)
+- Provider name — Force a specific provider (e.g. `"openrouter"`, `"anthropic"`)
+
+## Provider Configuration
+
+Each provider has three common fields:
+
+<ParamField path="providers.{name}.apiKey" type="string" required>
+  API key for authentication. Required for all providers except OAuth-based ones.
+</ParamField>
+
+<ParamField path="providers.{name}.apiBase" type="string">
+  Custom API base URL. Overrides the default endpoint.
+</ParamField>
+
+<ParamField path="providers.{name}.extraHeaders" type="object">
+  Custom HTTP headers to include in API requests (e.g. for gateway authentication).
+</ParamField>
+
+## Available Providers
+
+### Gateway Providers
+
+Gateway providers can route any model and provide access to multiple LLM backends.
+
+<AccordionGroup>
+  <Accordion title="OpenRouter" icon="globe">
+    Global LLM gateway with access to all major models.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "openrouter": {
+          "apiKey": "sk-or-v1-xxx"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [openrouter.ai/keys](https://openrouter.ai/keys)
+
+    **Default API Base:** `https://openrouter.ai/api/v1`
+
+    **Model Prefix:** `openrouter/` (auto-added)
+
+    **Features:**
+    - Access to 200+ models
+    - Prompt caching support
+    - Auto-detected by `sk-or-` key prefix
+  </Accordion>
+
+  <Accordion title="AiHubMix" icon="hub">
+    OpenAI-compatible API gateway.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "aihubmix": {
+          "apiKey": "your-key",
+          "extraHeaders": {
+            "APP-Code": "your-app-code"
+          }
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [aihubmix.com](https://aihubmix.com)
+
+    **Default API Base:** `https://aihubmix.com/v1`
+
+    **Note:** Strips existing model prefixes before routing (e.g. `anthropic/claude-3` → `claude-3` → `openai/claude-3`).
+  </Accordion>
+
+  <Accordion title="SiliconFlow (硅基流动)" icon="microchip">
+    Chinese LLM gateway with OpenAI-compatible API.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "siliconflow": {
+          "apiKey": "your-key"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [siliconflow.cn](https://siliconflow.cn)
+
+    **Default API Base:** `https://api.siliconflow.cn/v1`
+  </Accordion>
+
+  <Accordion title="VolcEngine (火山引擎)" icon="volcano">
+    ByteDance's LLM gateway.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "volcengine": {
+          "apiKey": "your-key"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [volcengine.com](https://www.volcengine.com)
+
+    **Default API Base:** `https://ark.cn-beijing.volces.com/api/v3`
+
+    **Coding Plan:** For VolcEngine coding plan, set `"apiBase": "https://ark.cn-beijing.volces.com/api/coding/v3"`
+  </Accordion>
+</AccordionGroup>
+
+### Standard Providers
+
+Direct connections to individual LLM providers.
+
+<AccordionGroup>
+  <Accordion title="Anthropic" icon="a">
+    Direct access to Claude models.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "anthropic": {
+          "apiKey": "sk-ant-xxx"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "claude-opus-4-5"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [console.anthropic.com](https://console.anthropic.com)
+
+    **Keywords:** `anthropic`, `claude`
+
+    **Features:**
+    - Native Claude models
+    - Prompt caching support
+    - No prefix required
+  </Accordion>
+
+  <Accordion title="OpenAI" icon="o">
+    Direct access to GPT models.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "openai": {
+          "apiKey": "sk-xxx"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "gpt-4o"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [platform.openai.com](https://platform.openai.com)
+
+    **Keywords:** `openai`, `gpt`
+  </Accordion>
+
+  <Accordion title="DeepSeek" icon="d">
+    DeepSeek models (China-based).
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "deepseek": {
+          "apiKey": "sk-xxx"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "deepseek-chat"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [platform.deepseek.com](https://platform.deepseek.com)
+
+    **Model Prefix:** `deepseek/` (auto-added)
+
+    **Keywords:** `deepseek`
+  </Accordion>
+
+  <Accordion title="Gemini" icon="g">
+    Google's Gemini models.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "gemini": {
+          "apiKey": "your-key"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "gemini-pro"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [aistudio.google.com](https://aistudio.google.com)
+
+    **Model Prefix:** `gemini/` (auto-added)
+  </Accordion>
+
+  <Accordion title="Moonshot (Kimi)" icon="moon">
+    Moonshot AI's Kimi models.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "moonshot": {
+          "apiKey": "sk-xxx",
+          "apiBase": "https://api.moonshot.ai/v1"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "kimi-k2.5"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [platform.moonshot.cn](https://platform.moonshot.cn)
+
+    **Model Prefix:** `moonshot/` (auto-added)
+
+    **Default API Base:** `https://api.moonshot.ai/v1` (international) or `https://api.moonshot.cn/v1` (China)
+
+    **Note:** Kimi K2.5 requires `temperature >= 1.0` (enforced automatically).
+  </Accordion>
+
+  <Accordion title="Zhipu AI (GLM)" icon="z">
+    Zhipu AI's GLM models.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "zhipu": {
+          "apiKey": "your-key"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "glm-4"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [open.bigmodel.cn](https://open.bigmodel.cn)
+
+    **Model Prefix:** `zai/` (auto-added)
+
+    **Keywords:** `zhipu`, `glm`, `zai`
+
+    **Coding Plan:** For Zhipu coding plan, set `"apiBase": "https://open.bigmodel.cn/api/coding/paas/v4"`
+  </Accordion>
+
+  <Accordion title="DashScope (Qwen)" icon="dash">
+    Alibaba Cloud's Qwen models.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "dashscope": {
+          "apiKey": "sk-xxx"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "qwen-max"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [dashscope.console.aliyun.com](https://dashscope.console.aliyun.com)
+
+    **Model Prefix:** `dashscope/` (auto-added)
+
+    **Keywords:** `qwen`, `dashscope`
+  </Accordion>
+
+  <Accordion title="MiniMax" icon="m">
+    MiniMax models.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "minimax": {
+          "apiKey": "your-key"
+        }
+      },
+      "agents": {
+        "defaults": {
+          "model": "MiniMax-M2.1"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [platform.minimaxi.com](https://platform.minimaxi.com)
+
+    **Default API Base:** `https://api.minimax.io/v1` (international) or `https://api.minimaxi.com/v1` (China)
+
+    **Note:** For mainland China API, set `"apiBase": "https://api.minimaxi.com/v1"`
+  </Accordion>
+
+  <Accordion title="Groq" icon="bolt">
+    High-speed inference for voice transcription (Whisper) and LLM.
+
+    **Configuration:**
+    ```json
+    {
+      "providers": {
+        "groq": {
+          "apiKey": "gsk_xxx"
+        }
+      }
+    }
+    ```
+
+    **Get API Key:** [console.groq.com](https://console.groq.com)
+
+    **Use Case:** Mainly used for free Whisper voice transcription in Telegram/Discord.
+  </Accordion>
+</AccordionGroup>
+
+### OAuth Providers
+
+Providers that use OAuth authentication instead of API keys.
+
+<AccordionGroup>
+  <Accordion title="OpenAI Codex" icon="code">
+    ChatGPT Codex models via OAuth (requires ChatGPT Plus/Pro).
+
+    **Login:**
+    ```bash
+    nanobot provider login openai-codex
+    ```
+
+    **Configuration:**
+    ```json
+    {
+      "agents": {
+        "defaults": {
+          "model": "openai-codex/gpt-5.1-codex"
+        }
+      }
+    }
+    ```
+
+    **Requirements:** ChatGPT Plus or Pro subscription
+  </Accordion>
+
+  <Accordion title="GitHub Copilot" icon="github">
+    GitHub Copilot models via OAuth.
+
+    **Login:**
+    ```bash
+    nanobot provider login github-copilot
+    ```
+
+    **Configuration:**
+    ```json
+    {
+      "agents": {
+        "defaults": {
+          "model": "github_copilot/gpt-4o"
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Local/Self-Hosted
+
+<Accordion title="vLLM (Local)" icon="server">
+  Self-hosted models via vLLM or any OpenAI-compatible server.
+
+  **Start Server:**
+  ```bash
+  vllm serve meta-llama/Llama-3.1-8B-Instruct --port 8000
+  ```
+
+  **Configuration:**
+  ```json
+  {
+    "providers": {
+      "vllm": {
+        "apiKey": "dummy",
+        "apiBase": "http://localhost:8000/v1"
+      }
+    },
+    "agents": {
+      "defaults": {
+        "model": "meta-llama/Llama-3.1-8B-Instruct"
+      }
+    }
+  }
+  ```
+
+  **Note:** API key can be any non-empty string for local servers.
+</Accordion>
+
+<Accordion title="Custom Provider" icon="plug">
+  Connect to any OpenAI-compatible endpoint (LM Studio, llama.cpp, Together AI, Fireworks, Azure OpenAI).
+
+  **Configuration:**
+  ```json
+  {
+    "providers": {
+      "custom": {
+        "apiKey": "your-api-key",
+        "apiBase": "https://api.your-provider.com/v1"
+      }
+    },
+    "agents": {
+      "defaults": {
+        "model": "your-model-name"
+      }
+    }
+  }
+  ```
+
+  **Note:** Model name is passed as-is without LiteLLM transformation. For local servers without authentication, set `"apiKey": "no-key"`.
+</Accordion>
+
+## Example: Multi-Provider Setup
+
+```json
+{
+  "providers": {
+    "openrouter": {
+      "apiKey": "sk-or-v1-xxx"
+    },
+    "anthropic": {
+      "apiKey": "sk-ant-xxx"
+    },
+    "groq": {
+      "apiKey": "gsk_xxx"
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": "anthropic/claude-opus-4-5",
+      "provider": "openrouter"
+    }
+  }
+}
+```
+
+This setup:
+- Uses OpenRouter as the primary LLM gateway
+- Has Anthropic configured for direct Claude access
+- Enables Groq for voice transcription
+
+## Provider Selection Priority
+
+1. **Explicit provider prefix in model name:** `github-copilot/model` always uses GitHub Copilot
+2. **Model name keywords:** `claude-opus` auto-matches Anthropic
+3. **Gateway detection:** API key prefix (`sk-or-`) or base URL keyword
+4. **Fallback:** First configured provider with an API key
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Channels" icon="comments" href="/configuration/channels">
+    Connect nanobot to chat platforms
+  </Card>
+  <Card title="Security" icon="shield" href="/configuration/security">
+    Configure access controls and sandboxing
+  </Card>
+</CardGroup>

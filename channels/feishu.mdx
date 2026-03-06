@@ -1,0 +1,237 @@
+---
+title: "Feishu (飞书)"
+description: "Connect nanobot to Feishu using WebSocket long connection (no public IP required)"
+icon: ""
+---
+
+Feishu (Lark internationally) integration uses WebSocket long connection, eliminating the need for a public IP or webhook configuration.
+
+## Features
+
+- ✅ WebSocket long connection (no public IP required)
+- ✅ App ID and App Secret authentication
+- ✅ Open ID-based access control
+- ✅ Private and group message support
+- ✅ Optional encryption and verification
+
+## Setup
+
+<Steps>
+  <Step title="Create a Feishu bot">
+    1. Visit [Feishu Open Platform](https://open.feishu.cn/app)
+    2. Click **Create App** (创建应用)
+    3. Choose **Custom App** (自建应用)
+    4. Fill in app name and description
+    5. Enable **Bot** capability (机器人)
+  </Step>
+
+  <Step title="Configure permissions">
+    In **Permissions & Scopes** (权限管理):
+    
+    Add these permissions:
+    - `im:message` — Send messages (发送消息)
+    - `im:message.p2p_msg:readonly` — Receive private messages (接收私聊消息)
+    
+    Click **Apply** and wait for approval if required.
+  </Step>
+
+  <Step title="Configure event subscription">
+    In **Event Subscriptions** (事件订阅):
+    
+    1. Add event: `im.message.receive_v1` (接收消息)
+    2. **Important**: Select **Long Connection** mode (长连接模式)
+    3. Save configuration
+    
+    <Note>Long Connection requires nanobot to be running before events can be received</Note>
+  </Step>
+
+  <Step title="Get credentials">
+    In **Credentials & Basic Info** (凭证与基础信息):
+    
+    Copy:
+    - **App ID** (format: `cli_xxx`)
+    - **App Secret**
+    
+    Optional (for webhook mode only):
+    - **Encrypt Key** (加密密钥)
+    - **Verification Token** (验证令牌)
+  </Step>
+
+  <Step title="Publish the app">
+    1. Go to **Version Management & Release** (版本管理与发布)
+    2. Create a version and submit for review
+    3. Or publish to internal users only (员工可见)
+  </Step>
+
+  <Step title="Configure nanobot">
+    Edit `~/.nanobot/config.json`:
+
+    ```json
+    {
+      "channels": {
+        "feishu": {
+          "enabled": true,
+          "appId": "cli_xxx",
+          "appSecret": "xxx",
+          "encryptKey": "",
+          "verificationToken": "",
+          "allowFrom": ["ou_YOUR_OPEN_ID"]
+        }
+      }
+    }
+    ```
+    
+    <Note>`encryptKey` and `verificationToken` are optional for Long Connection mode</Note>
+  </Step>
+
+  <Step title="Start the gateway">
+    ```bash
+    nanobot gateway
+    ```
+    
+    You should see:
+    ```
+    Feishu channel connected via WebSocket
+    ```
+  </Step>
+
+  <Step title="Find your Open ID">
+    1. Message your bot in Feishu
+    2. Check nanobot logs — it will display the sender's Open ID
+    3. Copy the Open ID and add it to `allowFrom` in config
+    4. Restart gateway if needed
+    
+    Alternatively, use `["*"]` to allow all users (not recommended for production).
+  </Step>
+</Steps>
+
+## Configuration Options
+
+<ParamField path="enabled" type="boolean" required>
+  Enable the Feishu channel
+</ParamField>
+
+<ParamField path="appId" type="string" required>
+  App ID from Feishu Open Platform (format: `cli_xxx`)
+</ParamField>
+
+<ParamField path="appSecret" type="string" required>
+  App Secret from Feishu Open Platform
+</ParamField>
+
+<ParamField path="encryptKey" type="string" default="">
+  Encrypt Key for message encryption (optional for Long Connection mode)
+</ParamField>
+
+<ParamField path="verificationToken" type="string" default="">
+  Verification Token for webhook validation (optional for Long Connection mode)
+</ParamField>
+
+<ParamField path="allowFrom" type="array" required>
+  List of Feishu Open IDs allowed to interact with the bot
+  
+  Examples:
+  - Single user: `["ou_abc123"]`
+  - Multiple users: `["ou_abc123", "ou_def456"]`
+  - All users: `["*"]` (not recommended for production)
+  
+  <Note>Find Open IDs in nanobot logs when users message the bot</Note>
+</ParamField>
+
+## WebSocket vs Webhook
+
+<Accordion title="Understanding connection modes">
+  Feishu supports two ways to receive events:
+
+  ### Long Connection (WebSocket) — Recommended
+  - ✅ No public IP required
+  - ✅ No SSL certificate needed
+  - ✅ Works behind firewall/NAT
+  - ✅ Simpler setup
+  - This is what nanobot uses by default
+
+  ### Webhook (HTTP)
+  - ❌ Requires public IP
+  - ❌ Requires HTTPS with valid certificate
+  - ❌ More complex setup
+  - Only use if you have specific webhook requirements
+</Accordion>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Bot doesn't respond">
+    1. **Check permissions**: Verify `im:message` and `im:message.p2p_msg:readonly` are approved
+    2. **Check Open ID**: Ensure your Open ID is in `allowFrom`
+    3. **Check event subscription**: Must be set to **Long Connection** mode
+    4. **Check app status**: App must be published (at least to internal users)
+    5. **Check logs**: Run `nanobot gateway -v` for detailed logs
+  </Accordion>
+
+  <Accordion title="WebSocket connection fails">
+    1. Verify App ID and App Secret are correct
+    2. Check internet connectivity
+    3. Ensure no firewall blocks WebSocket connections
+    4. Try restarting gateway: `nanobot gateway`
+    5. Check Feishu Open Platform status
+  </Accordion>
+
+  <Accordion title="Permission denied errors">
+    If you see permission errors:
+    
+    1. Go to Feishu Open Platform → Your App → Permissions
+    2. Verify all required permissions are added and **approved**
+    3. Some permissions require admin approval
+    4. Wait for approval, then restart gateway
+  </Accordion>
+
+  <Accordion title="Cannot find Open ID">
+    To get your Open ID:
+    
+    1. Temporarily set `allowFrom: ["*"]`
+    2. Restart gateway
+    3. Send a message to the bot
+    4. Check logs — Open ID will be displayed
+    5. Copy the Open ID and add it to `allowFrom`
+    6. Remove `"*"` and restart gateway
+  </Accordion>
+
+  <Accordion title="Event subscription not working">
+    Common issues:
+    
+    1. **Webhook mode selected**: Change to **Long Connection** in event settings
+    2. **Gateway not running**: Start gateway before events can be received
+    3. **Event not added**: Ensure `im.message.receive_v1` is added
+    4. **App not published**: Publish app to at least internal users
+  </Accordion>
+</AccordionGroup>
+
+## Complete Example
+
+Full configuration with all options:
+
+```json
+{
+  "channels": {
+    "feishu": {
+      "enabled": true,
+      "appId": "cli_a1b2c3d4e5f6g7h8",
+      "appSecret": "abcdefghijklmnopqrstuvwxyz123456",
+      "encryptKey": "",
+      "verificationToken": "",
+      "allowFrom": ["ou_abc123def456"]
+    }
+  }
+}
+```
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="Configuration Overview" icon="gear" href="/configuration/channels">
+    Learn about channel configuration
+  </Card>
+  <Card title="Security Settings" icon="shield" href="/configuration/security">
+    Set up access control
+  </Card>
+</CardGroup>

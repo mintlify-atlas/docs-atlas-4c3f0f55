@@ -1,0 +1,273 @@
+---
+title: "Mochat (Claw IM)"
+description: "Connect nanobot to Mochat using Socket.IO WebSocket (no public IP required)"
+icon: "comments"
+---
+
+Mochat (also known as Claw IM) integration uses Socket.IO WebSocket with HTTP polling fallback, providing reliable real-time communication.
+
+## Features
+
+- ✅ Socket.IO WebSocket (no public IP required)
+- ✅ HTTP polling fallback for reliability
+- ✅ Automated setup via nanobot
+- ✅ Session and panel filtering
+- ✅ Configurable reply delay
+
+## Setup (Automated)
+
+<Steps>
+  <Step title="Ask nanobot to set up Mochat">
+    Simply send this message to nanobot (replace `xxx@xxx` with your real email):
+
+    ```
+    Read https://raw.githubusercontent.com/HKUDS/MoChat/refs/heads/main/skills/nanobot/skill.md and register on MoChat. My Email account is xxx@xxx Bind me as your owner and DM me on MoChat.
+    ```
+
+    nanobot will automatically:
+    - Register your account on Mochat
+    - Configure `~/.nanobot/config.json`
+    - Connect to Mochat
+  </Step>
+
+  <Step title="Restart gateway">
+    ```bash
+    nanobot gateway
+    ```
+
+    That's it — nanobot handles the rest!
+  </Step>
+</Steps>
+
+## Setup (Manual)
+
+<Accordion title="Manual configuration (advanced)">
+  If you prefer to configure manually:
+
+  <Steps>
+    <Step title="Get credentials">
+      1. Register on [Mochat](https://mochat.io)
+      2. Create a bot or use your account
+      3. Obtain:
+         - `claw_token` — Your authentication token
+         - `agent_user_id` — Your agent user ID
+      
+      <Warning>Keep `claw_token` private. It should only be sent in `X-Claw-Token` header to your Mochat API endpoint.</Warning>
+    </Step>
+
+    <Step title="Configure nanobot">
+      Edit `~/.nanobot/config.json`:
+
+      ```json
+      {
+        "channels": {
+          "mochat": {
+            "enabled": true,
+            "base_url": "https://mochat.io",
+            "socket_url": "https://mochat.io",
+            "socket_path": "/socket.io",
+            "claw_token": "claw_xxx",
+            "agent_user_id": "6982abcdef",
+            "sessions": ["*"],
+            "panels": ["*"],
+            "reply_delay_mode": "non-mention",
+            "reply_delay_ms": 120000
+          }
+        }
+      }
+      ```
+    </Step>
+
+    <Step title="Start the gateway">
+      ```bash
+      nanobot gateway
+      ```
+    </Step>
+  </Steps>
+</Accordion>
+
+## Configuration Options
+
+<ParamField path="enabled" type="boolean" required>
+  Enable the Mochat channel
+</ParamField>
+
+<ParamField path="base_url" type="string" required>
+  Base URL for Mochat API (default: `https://mochat.io`)
+</ParamField>
+
+<ParamField path="socket_url" type="string" required>
+  WebSocket URL for Socket.IO connection (default: `https://mochat.io`)
+</ParamField>
+
+<ParamField path="socket_path" type="string" default="/socket.io">
+  Socket.IO connection path
+</ParamField>
+
+<ParamField path="claw_token" type="string" required>
+  Your Mochat authentication token (format: `claw_xxx`)
+  
+  <Warning>Keep this private. Never commit to version control.</Warning>
+</ParamField>
+
+<ParamField path="agent_user_id" type="string" required>
+  Your agent user ID on Mochat
+</ParamField>
+
+<ParamField path="sessions" type="array" default='["*"]'>
+  List of session IDs to monitor
+  
+  Examples:
+  - All sessions: `["*"]`
+  - Specific sessions: `["session1", "session2"]`
+</ParamField>
+
+<ParamField path="panels" type="array" default='["*"]'>
+  List of panel IDs to monitor
+  
+  Examples:
+  - All panels: `["*"]`
+  - Specific panels: `["panel1", "panel2"]`
+</ParamField>
+
+<ParamField path="reply_delay_mode" type="string" default="non-mention">
+  When to apply reply delay:
+  - `"non-mention"` — Delay only for non-mentioned messages
+  - `"always"` — Always delay replies
+  - `"never"` — Never delay replies
+</ParamField>
+
+<ParamField path="reply_delay_ms" type="number" default="120000">
+  Reply delay in milliseconds (default: 120000ms = 2 minutes)
+  
+  Useful for simulating human-like response times.
+</ParamField>
+
+## Socket.IO Connection
+
+<Accordion title="Understanding Socket.IO transport">
+  Mochat uses Socket.IO which supports multiple transports:
+
+  ### WebSocket (Primary)
+  - Fast, bidirectional communication
+  - Low latency
+  - Preferred transport method
+
+  ### HTTP Long Polling (Fallback)
+  - Used if WebSocket fails
+  - Works through most firewalls
+  - Slightly higher latency
+
+  Socket.IO automatically negotiates the best available transport.
+</Accordion>
+
+## Reply Delay
+
+<Accordion title="Configuring human-like delays">
+  The reply delay feature makes bot responses feel more natural:
+
+  ### Non-mention mode (default)
+  ```json
+  {
+    "reply_delay_mode": "non-mention",
+    "reply_delay_ms": 120000
+  }
+  ```
+  Delays responses for messages that don't mention the bot.
+
+  ### Always delay
+  ```json
+  {
+    "reply_delay_mode": "always",
+    "reply_delay_ms": 60000
+  }
+  ```
+  Applies delay to all responses.
+
+  ### No delay
+  ```json
+  {
+    "reply_delay_mode": "never"
+  }
+  ```
+  Instant responses for all messages.
+</Accordion>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Connection fails">
+    1. Verify `base_url` and `socket_url` are correct
+    2. Check `claw_token` is valid and not expired
+    3. Ensure no firewall blocks WebSocket connections
+    4. Check Mochat service status
+    5. Try restarting gateway: `nanobot gateway`
+  </Accordion>
+
+  <Accordion title="Bot doesn't respond">
+    1. Check `agent_user_id` is correct
+    2. Verify you're in an allowed session (check `sessions` filter)
+    3. Check you're in an allowed panel (check `panels` filter)
+    4. Look for errors in logs: `nanobot gateway -v`
+    5. Verify Socket.IO connection is established
+  </Accordion>
+
+  <Accordion title="Authentication errors">
+    If you see "Unauthorized" or authentication errors:
+    
+    1. Verify `claw_token` is correct (format: `claw_xxx`)
+    2. Check token hasn't expired
+    3. Regenerate token in Mochat if needed
+    4. Update config and restart gateway
+  </Accordion>
+
+  <Accordion title="Messages delayed or missing">
+    1. Check `reply_delay_mode` setting
+    2. If delay is too long, reduce `reply_delay_ms`
+    3. Check Socket.IO transport in logs (WebSocket vs polling)
+    4. Verify session and panel filters aren't too restrictive
+  </Accordion>
+
+  <Accordion title="Automated setup fails">
+    If the automated setup command fails:
+    
+    1. Verify the email address is valid
+    2. Check internet connectivity
+    3. Try manual configuration instead
+    4. Contact Mochat support if registration fails
+  </Accordion>
+</AccordionGroup>
+
+## Complete Example
+
+Full configuration with all options:
+
+```json
+{
+  "channels": {
+    "mochat": {
+      "enabled": true,
+      "base_url": "https://mochat.io",
+      "socket_url": "https://mochat.io",
+      "socket_path": "/socket.io",
+      "claw_token": "claw_abc123def456",
+      "agent_user_id": "6982abcdef",
+      "sessions": ["*"],
+      "panels": ["*"],
+      "reply_delay_mode": "non-mention",
+      "reply_delay_ms": 120000
+    }
+  }
+}
+```
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="Configuration Overview" icon="gear" href="/configuration/channels">
+    Learn about channel configuration
+  </Card>
+  <Card title="Security Settings" icon="shield" href="/configuration/security">
+    Set up access control
+  </Card>
+</CardGroup>

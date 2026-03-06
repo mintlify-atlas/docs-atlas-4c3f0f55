@@ -1,0 +1,676 @@
+---
+title: Channel Configuration
+description: Complete reference for chat channel configuration
+---
+
+## Overview
+
+Nanobot supports multiple chat platforms through a unified channel configuration system. Each channel can be independently enabled and configured with platform-specific settings.
+
+## ChannelsConfig
+
+Root configuration for all chat channels.
+
+<ParamField path="sendProgress" type="bool" default="true">
+  Stream agent's text progress to channels in real-time.
+</ParamField>
+
+<ParamField path="sendToolHints" type="bool" default="false">
+  Stream tool call hints (e.g., `read_file("...")`) to channels.
+</ParamField>
+
+<ParamField path="whatsapp" type="WhatsAppConfig" default="WhatsAppConfig()">
+  WhatsApp channel configuration.
+</ParamField>
+
+<ParamField path="telegram" type="TelegramConfig" default="TelegramConfig()">
+  Telegram channel configuration.
+</ParamField>
+
+<ParamField path="discord" type="DiscordConfig" default="DiscordConfig()">
+  Discord channel configuration.
+</ParamField>
+
+<ParamField path="feishu" type="FeishuConfig" default="FeishuConfig()">
+  Feishu/Lark channel configuration.
+</ParamField>
+
+<ParamField path="mochat" type="MochatConfig" default="MochatConfig()">
+  Mochat channel configuration.
+</ParamField>
+
+<ParamField path="dingtalk" type="DingTalkConfig" default="DingTalkConfig()">
+  DingTalk channel configuration.
+</ParamField>
+
+<ParamField path="email" type="EmailConfig" default="EmailConfig()">
+  Email channel configuration.
+</ParamField>
+
+<ParamField path="slack" type="SlackConfig" default="SlackConfig()">
+  Slack channel configuration.
+</ParamField>
+
+<ParamField path="qq" type="QQConfig" default="QQConfig()">
+  QQ channel configuration.
+</ParamField>
+
+<ParamField path="matrix" type="MatrixConfig" default="MatrixConfig()">
+  Matrix (Element) channel configuration.
+</ParamField>
+
+## WhatsApp
+
+### WhatsAppConfig
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable WhatsApp channel.
+</ParamField>
+
+<ParamField path="bridgeUrl" type="str" default="ws://localhost:3001">
+  WebSocket URL for WhatsApp bridge connection.
+</ParamField>
+
+<ParamField path="bridgeToken" type="str" default="">
+  Shared token for bridge authentication (optional but recommended).
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed phone numbers. Empty list allows all.
+</ParamField>
+
+## Telegram
+
+### TelegramConfig
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable Telegram channel.
+</ParamField>
+
+<ParamField path="token" type="str" default="">
+  Bot token from @BotFather.
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed user IDs or usernames. Empty list allows all.
+</ParamField>
+
+<ParamField path="proxy" type="str | null" default="null">
+  HTTP/SOCKS5 proxy URL (e.g., `http://127.0.0.1:7890` or `socks5://127.0.0.1:1080`).
+</ParamField>
+
+<ParamField path="replyToMessage" type="bool" default="false">
+  If `true`, bot replies quote the original message.
+</ParamField>
+
+## Discord
+
+### DiscordConfig
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable Discord channel.
+</ParamField>
+
+<ParamField path="token" type="str" default="">
+  Bot token from Discord Developer Portal.
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed user IDs. Empty list allows all.
+</ParamField>
+
+<ParamField path="gatewayUrl" type="str" default="wss://gateway.discord.gg/?v=10&encoding=json">
+  Discord Gateway WebSocket URL.
+</ParamField>
+
+<ParamField path="intents" type="int" default="37377">
+  Gateway intents (GUILDS + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT).
+</ParamField>
+
+<ParamField path="groupPolicy" type="'mention' | 'open'" default="mention">
+  Group chat behavior: `mention` (respond only when mentioned) or `open` (respond to all).
+</ParamField>
+
+## Feishu/Lark
+
+### FeishuConfig
+
+Feishu (Lark) configuration using WebSocket long connection.
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable Feishu/Lark channel.
+</ParamField>
+
+<ParamField path="appId" type="str" default="">
+  App ID from Feishu Open Platform.
+</ParamField>
+
+<ParamField path="appSecret" type="str" default="">
+  App Secret from Feishu Open Platform.
+</ParamField>
+
+<ParamField path="encryptKey" type="str" default="">
+  Encrypt Key for event subscription (optional).
+</ParamField>
+
+<ParamField path="verificationToken" type="str" default="">
+  Verification Token for event subscription (optional).
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed user open_ids. Empty list allows all.
+</ParamField>
+
+<ParamField path="reactEmoji" type="str" default="THUMBSUP">
+  Emoji type for message reactions (e.g., `THUMBSUP`, `OK`, `DONE`, `SMILE`).
+</ParamField>
+
+## DingTalk
+
+### DingTalkConfig
+
+DingTalk configuration using Stream mode.
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable DingTalk channel.
+</ParamField>
+
+<ParamField path="clientId" type="str" default="">
+  AppKey from DingTalk Open Platform.
+</ParamField>
+
+<ParamField path="clientSecret" type="str" default="">
+  AppSecret from DingTalk Open Platform.
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed staff_ids. Empty list allows all.
+</ParamField>
+
+## Email
+
+### EmailConfig
+
+Email channel with IMAP (inbound) and SMTP (outbound).
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable Email channel.
+</ParamField>
+
+<ParamField path="consentGranted" type="bool" default="false">
+  Explicit permission to access mailbox data (required for privacy compliance).
+</ParamField>
+
+#### IMAP (Receive)
+
+<ParamField path="imapHost" type="str" default="">
+  IMAP server hostname.
+</ParamField>
+
+<ParamField path="imapPort" type="int" default="993">
+  IMAP server port.
+</ParamField>
+
+<ParamField path="imapUsername" type="str" default="">
+  IMAP username.
+</ParamField>
+
+<ParamField path="imapPassword" type="str" default="">
+  IMAP password.
+</ParamField>
+
+<ParamField path="imapMailbox" type="str" default="INBOX">
+  IMAP mailbox to monitor.
+</ParamField>
+
+<ParamField path="imapUseSsl" type="bool" default="true">
+  Use SSL for IMAP connection.
+</ParamField>
+
+#### SMTP (Send)
+
+<ParamField path="smtpHost" type="str" default="">
+  SMTP server hostname.
+</ParamField>
+
+<ParamField path="smtpPort" type="int" default="587">
+  SMTP server port.
+</ParamField>
+
+<ParamField path="smtpUsername" type="str" default="">
+  SMTP username.
+</ParamField>
+
+<ParamField path="smtpPassword" type="str" default="">
+  SMTP password.
+</ParamField>
+
+<ParamField path="smtpUseTls" type="bool" default="true">
+  Use TLS for SMTP connection.
+</ParamField>
+
+<ParamField path="smtpUseSsl" type="bool" default="false">
+  Use SSL for SMTP connection (mutually exclusive with TLS).
+</ParamField>
+
+<ParamField path="fromAddress" type="str" default="">
+  Email address to send from.
+</ParamField>
+
+#### Behavior
+
+<ParamField path="autoReplyEnabled" type="bool" default="true">
+  If `false`, inbound emails are read but no automatic reply is sent.
+</ParamField>
+
+<ParamField path="pollIntervalSeconds" type="int" default="30">
+  Polling interval for checking new emails.
+</ParamField>
+
+<ParamField path="markSeen" type="bool" default="true">
+  Mark emails as seen after reading.
+</ParamField>
+
+<ParamField path="maxBodyChars" type="int" default="12000">
+  Maximum email body length to process.
+</ParamField>
+
+<ParamField path="subjectPrefix" type="str" default="Re: ">
+  Prefix for reply email subjects.
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed sender email addresses. Empty list allows all.
+</ParamField>
+
+## Slack
+
+### SlackConfig
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable Slack channel.
+</ParamField>
+
+<ParamField path="mode" type="str" default="socket">
+  Connection mode (currently only `socket` supported).
+</ParamField>
+
+<ParamField path="webhookPath" type="str" default="/slack/events">
+  Webhook endpoint path.
+</ParamField>
+
+<ParamField path="botToken" type="str" default="">
+  Bot token (starts with `xoxb-`).
+</ParamField>
+
+<ParamField path="appToken" type="str" default="">
+  App-level token (starts with `xapp-`).
+</ParamField>
+
+<ParamField path="userTokenReadOnly" type="bool" default="true">
+  Limit user token to read-only operations.
+</ParamField>
+
+<ParamField path="replyInThread" type="bool" default="true">
+  Reply in threads instead of channel.
+</ParamField>
+
+<ParamField path="reactEmoji" type="str" default="eyes">
+  Emoji for message reactions (without colons).
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed Slack user IDs (sender-level). Empty list allows all.
+</ParamField>
+
+<ParamField path="groupPolicy" type="str" default="mention">
+  Group behavior: `mention`, `open`, or `allowlist`.
+</ParamField>
+
+<ParamField path="groupAllowFrom" type="list[str]" default="[]">
+  Allowed channel IDs when using `allowlist` policy.
+</ParamField>
+
+<ParamField path="dm" type="SlackDMConfig" default="SlackDMConfig()">
+  Direct message policy configuration.
+</ParamField>
+
+### SlackDMConfig
+
+<ParamField path="enabled" type="bool" default="true">
+  Enable direct messages.
+</ParamField>
+
+<ParamField path="policy" type="str" default="open">
+  DM policy: `open` or `allowlist`.
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed Slack user IDs for DMs when using `allowlist` policy.
+</ParamField>
+
+## Mochat
+
+### MochatConfig
+
+Mochat (WeChat enterprise integration) configuration.
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable Mochat channel.
+</ParamField>
+
+<ParamField path="baseUrl" type="str" default="https://mochat.io">
+  Mochat base URL.
+</ParamField>
+
+<ParamField path="socketUrl" type="str" default="">
+  Socket.io server URL (defaults to baseUrl if empty).
+</ParamField>
+
+<ParamField path="socketPath" type="str" default="/socket.io">
+  Socket.io path.
+</ParamField>
+
+<ParamField path="socketDisableMsgpack" type="bool" default="false">
+  Disable MessagePack parser.
+</ParamField>
+
+<ParamField path="socketReconnectDelayMs" type="int" default="1000">
+  Initial reconnect delay in milliseconds.
+</ParamField>
+
+<ParamField path="socketMaxReconnectDelayMs" type="int" default="10000">
+  Maximum reconnect delay in milliseconds.
+</ParamField>
+
+<ParamField path="socketConnectTimeoutMs" type="int" default="10000">
+  Connection timeout in milliseconds.
+</ParamField>
+
+<ParamField path="refreshIntervalMs" type="int" default="30000">
+  Refresh interval in milliseconds.
+</ParamField>
+
+<ParamField path="watchTimeoutMs" type="int" default="25000">
+  Watch timeout in milliseconds.
+</ParamField>
+
+<ParamField path="watchLimit" type="int" default="100">
+  Maximum number of watched items.
+</ParamField>
+
+<ParamField path="retryDelayMs" type="int" default="500">
+  Retry delay in milliseconds.
+</ParamField>
+
+<ParamField path="maxRetryAttempts" type="int" default="0">
+  Maximum retry attempts (0 = unlimited).
+</ParamField>
+
+<ParamField path="clawToken" type="str" default="">
+  Claw authentication token.
+</ParamField>
+
+<ParamField path="agentUserId" type="str" default="">
+  Agent user ID.
+</ParamField>
+
+<ParamField path="sessions" type="list[str]" default="[]">
+  Session IDs to monitor.
+</ParamField>
+
+<ParamField path="panels" type="list[str]" default="[]">
+  Panel IDs to monitor.
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed user IDs. Empty list allows all.
+</ParamField>
+
+<ParamField path="mention" type="MochatMentionConfig" default="MochatMentionConfig()">
+  Mention behavior configuration.
+</ParamField>
+
+<ParamField path="groups" type="dict[str, MochatGroupRule]" default="{}">
+  Per-group mention rules.
+</ParamField>
+
+<ParamField path="replyDelayMode" type="str" default="non-mention">
+  Reply delay mode: `off` or `non-mention`.
+</ParamField>
+
+<ParamField path="replyDelayMs" type="int" default="120000">
+  Reply delay in milliseconds (default: 2 minutes).
+</ParamField>
+
+### MochatMentionConfig
+
+<ParamField path="requireInGroups" type="bool" default="false">
+  Require mention in group chats.
+</ParamField>
+
+### MochatGroupRule
+
+<ParamField path="requireMention" type="bool" default="false">
+  Require mention for this specific group.
+</ParamField>
+
+## QQ
+
+### QQConfig
+
+QQ channel using botpy SDK.
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable QQ channel.
+</ParamField>
+
+<ParamField path="appId" type="str" default="">
+  Robot ID (AppID) from q.qq.com.
+</ParamField>
+
+<ParamField path="secret" type="str" default="">
+  Robot secret (AppSecret) from q.qq.com.
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed user openids. Empty list = public access.
+</ParamField>
+
+## Matrix
+
+### MatrixConfig
+
+Matrix (Element) protocol configuration.
+
+<ParamField path="enabled" type="bool" default="false">
+  Enable Matrix channel.
+</ParamField>
+
+<ParamField path="homeserver" type="str" default="https://matrix.org">
+  Matrix homeserver URL.
+</ParamField>
+
+<ParamField path="accessToken" type="str" default="">
+  Access token for bot authentication.
+</ParamField>
+
+<ParamField path="userId" type="str" default="">
+  Bot user ID (e.g., `@bot:matrix.org`).
+</ParamField>
+
+<ParamField path="deviceId" type="str" default="">
+  Device ID for this bot instance.
+</ParamField>
+
+<ParamField path="e2eeEnabled" type="bool" default="true">
+  Enable end-to-end encryption support.
+</ParamField>
+
+<ParamField path="syncStopGraceSeconds" type="int" default="2">
+  Graceful shutdown timeout for sync_forever.
+</ParamField>
+
+<ParamField path="maxMediaBytes" type="int" default="20971520">
+  Maximum attachment size (20MB default).
+</ParamField>
+
+<ParamField path="allowFrom" type="list[str]" default="[]">
+  Allowed user IDs. Empty list allows all.
+</ParamField>
+
+<ParamField path="groupPolicy" type="'open' | 'mention' | 'allowlist'" default="open">
+  Group chat behavior: `open`, `mention`, or `allowlist`.
+</ParamField>
+
+<ParamField path="groupAllowFrom" type="list[str]" default="[]">
+  Allowed room IDs when using `allowlist` policy.
+</ParamField>
+
+<ParamField path="allowRoomMentions" type="bool" default="false">
+  Allow `@room` mentions to trigger responses.
+</ParamField>
+
+## Configuration Examples
+
+### Basic Telegram Setup
+
+```yaml
+channels:
+  telegram:
+    enabled: true
+    token: "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+    allowFrom:
+      - "@username"
+      - "123456789"
+```
+
+### Discord with Group Policy
+
+```yaml
+channels:
+  discord:
+    enabled: true
+    token: "your-bot-token"
+    groupPolicy: mention  # Only respond when mentioned
+    allowFrom:
+      - "987654321098765432"  # User ID
+```
+
+### Email with Gmail
+
+```yaml
+channels:
+  email:
+    enabled: true
+    consentGranted: true  # Required for privacy
+    
+    # IMAP
+    imapHost: imap.gmail.com
+    imapPort: 993
+    imapUsername: bot@gmail.com
+    imapPassword: ${GMAIL_APP_PASSWORD}
+    imapUseSsl: true
+    
+    # SMTP
+    smtpHost: smtp.gmail.com
+    smtpPort: 587
+    smtpUsername: bot@gmail.com
+    smtpPassword: ${GMAIL_APP_PASSWORD}
+    smtpUseTls: true
+    fromAddress: bot@gmail.com
+    
+    # Behavior
+    pollIntervalSeconds: 60
+    allowFrom:
+      - "user@example.com"
+```
+
+### Slack with Threading
+
+```yaml
+channels:
+  slack:
+    enabled: true
+    mode: socket
+    botToken: xoxb-your-bot-token
+    appToken: xapp-your-app-token
+    replyInThread: true
+    reactEmoji: eyes
+    groupPolicy: mention
+    dm:
+      enabled: true
+      policy: open
+```
+
+### Matrix with E2EE
+
+```yaml
+channels:
+  matrix:
+    enabled: true
+    homeserver: https://matrix.example.com
+    accessToken: ${MATRIX_ACCESS_TOKEN}
+    userId: "@nanobot:matrix.example.com"
+    deviceId: NANOBOT_DEVICE
+    e2eeEnabled: true
+    groupPolicy: mention
+    allowRoomMentions: false
+```
+
+### Multiple Channels
+
+```yaml
+channels:
+  sendProgress: true
+  sendToolHints: false
+  
+  telegram:
+    enabled: true
+    token: ${TELEGRAM_TOKEN}
+  
+  discord:
+    enabled: true
+    token: ${DISCORD_TOKEN}
+    groupPolicy: mention
+  
+  slack:
+    enabled: true
+    botToken: ${SLACK_BOT_TOKEN}
+    appToken: ${SLACK_APP_TOKEN}
+```
+
+## Access Control
+
+All channels support `allowFrom` for access control:
+
+- **Empty list**: Allow all users (public access)
+- **With entries**: Only allow specified users
+
+### Examples
+
+```yaml
+# Public access
+allowFrom: []
+
+# Restrict to specific users
+allowFrom:
+  - "user1@example.com"
+  - "user2@example.com"
+  - "123456789"  # User ID
+```
+
+## Group Policies
+
+Channels with group chat support offer different policies:
+
+- **`open`**: Respond to all messages in groups
+- **`mention`**: Only respond when bot is mentioned
+- **`allowlist`**: Only respond in whitelisted channels/rooms
+
+```yaml
+groupPolicy: mention
+groupAllowFrom:
+  - "C1234567890"  # Slack channel ID
+  - "!room:matrix.org"  # Matrix room ID
+```

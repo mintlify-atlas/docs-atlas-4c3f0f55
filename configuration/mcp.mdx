@@ -1,0 +1,520 @@
+---
+title: MCP Configuration
+description: Connect external tools via Model Context Protocol
+---
+
+Nanobot supports the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) — a standard for connecting AI assistants to external tool servers.
+
+MCP servers provide tools that the agent can use alongside its built-in capabilities. Tools are automatically discovered and registered when the gateway starts.
+
+## Configuration Format
+
+MCP servers are configured under `tools.mcpServers`:
+
+```json
+{
+  "tools": {
+    "mcpServers": {
+      "server-name": {
+        // Server configuration
+      }
+    }
+  }
+}
+```
+
+## Transport Modes
+
+Nanobot supports two MCP transport modes:
+
+### Stdio (Local Process)
+
+Launch a local MCP server as a subprocess.
+
+<ParamField path="type" type="string" default="stdio">
+  Transport type. Auto-detected if `command` is present.
+</ParamField>
+
+<ParamField path="command" type="string" required>
+  Command to run (e.g. `"npx"`, `"uvx"`, `"python"`).
+</ParamField>
+
+<ParamField path="args" type="array" required>
+  Command arguments.
+</ParamField>
+
+<ParamField path="env" type="object">
+  Environment variables to pass to the subprocess.
+</ParamField>
+
+<ParamField path="toolTimeout" type="integer" default={30}>
+  Timeout in seconds for each tool call.
+</ParamField>
+
+<CodeGroup>
+```json Filesystem Server (npx)
+{
+  "tools": {
+    "mcpServers": {
+      "filesystem": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"]
+      }
+    }
+  }
+}
+```
+
+```json Python Server (uvx)
+{
+  "tools": {
+    "mcpServers": {
+      "myserver": {
+        "command": "uvx",
+        "args": ["mcp-server-package"],
+        "env": {
+          "API_KEY": "your-api-key"
+        }
+      }
+    }
+  }
+}
+```
+
+```json Custom Script
+{
+  "tools": {
+    "mcpServers": {
+      "custom": {
+        "command": "python",
+        "args": ["/path/to/mcp_server.py"],
+        "toolTimeout": 60
+      }
+    }
+  }
+}
+```
+</CodeGroup>
+
+### HTTP/SSE (Remote Server)
+
+Connect to a remote MCP server over HTTP.
+
+<ParamField path="type" type="string">
+  Transport type:
+  - `"sse"` — Server-Sent Events (URLs ending with `/sse`)
+  - `"streamableHttp"` — Streamable HTTP (default for other URLs)
+  
+  Auto-detected if `url` is present.
+</ParamField>
+
+<ParamField path="url" type="string" required>
+  Server endpoint URL.
+</ParamField>
+
+<ParamField path="headers" type="object">
+  Custom HTTP headers (e.g. authentication).
+</ParamField>
+
+<ParamField path="toolTimeout" type="integer" default={30}>
+  Timeout in seconds for each tool call.
+</ParamField>
+
+<CodeGroup>
+```json SSE Server
+{
+  "tools": {
+    "mcpServers": {
+      "remote": {
+        "url": "https://example.com/mcp/sse",
+        "headers": {
+          "Authorization": "Bearer your-token"
+        }
+      }
+    }
+  }
+}
+```
+
+```json Streamable HTTP
+{
+  "tools": {
+    "mcpServers": {
+      "api": {
+        "url": "https://mcp.example.com/",
+        "headers": {
+          "X-API-Key": "your-key"
+        },
+        "toolTimeout": 120
+      }
+    }
+  }
+}
+```
+</CodeGroup>
+
+## Tool Naming
+
+MCP tools are automatically prefixed to avoid naming conflicts:
+
+```
+mcp_{server-name}_{tool-name}
+```
+
+**Example:**
+- Server: `filesystem`
+- Tool: `read_file`
+- Registered as: `mcp_filesystem_read_file`
+
+The agent can use these tools just like built-in ones.
+
+## Configuration Examples
+
+### Official MCP Servers
+
+<AccordionGroup>
+  <Accordion title="Filesystem" icon="folder">
+    Access local files and directories.
+
+    ```json
+    {
+      "tools": {
+        "mcpServers": {
+          "filesystem": {
+            "command": "npx",
+            "args": [
+              "-y",
+              "@modelcontextprotocol/server-filesystem",
+              "/path/to/allowed/directory"
+            ]
+          }
+        }
+      }
+    }
+    ```
+
+    **Provides:** `read_file`, `write_file`, `list_directory`, etc.
+  </Accordion>
+
+  <Accordion title="GitHub" icon="github">
+    Interact with GitHub repositories.
+
+    ```json
+    {
+      "tools": {
+        "mcpServers": {
+          "github": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-github"],
+            "env": {
+              "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxx"
+            }
+          }
+        }
+      }
+    }
+    ```
+
+    **Provides:** Repository operations, issue management, PR creation, etc.
+  </Accordion>
+
+  <Accordion title="Google Drive" icon="google-drive">
+    Access Google Drive files.
+
+    ```json
+    {
+      "tools": {
+        "mcpServers": {
+          "gdrive": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-gdrive"]
+          }
+        }
+      }
+    }
+    ```
+
+    **Note:** Requires OAuth authentication flow on first run.
+  </Accordion>
+
+  <Accordion title="PostgreSQL" icon="database">
+    Query PostgreSQL databases.
+
+    ```json
+    {
+      "tools": {
+        "mcpServers": {
+          "postgres": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-postgres"],
+            "env": {
+              "POSTGRES_CONNECTION_STRING": "postgresql://user:pass@localhost:5432/db"
+            }
+          }
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Brave Search" icon="search">
+    Web search via Brave Search API.
+
+    ```json
+    {
+      "tools": {
+        "mcpServers": {
+          "brave-search": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+            "env": {
+              "BRAVE_API_KEY": "your-api-key"
+            }
+          }
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Multiple Servers
+
+Run multiple MCP servers simultaneously:
+
+```json
+{
+  "tools": {
+    "mcpServers": {
+      "filesystem": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"]
+      },
+      "github": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-github"],
+        "env": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxx"
+        }
+      },
+      "remote-api": {
+        "url": "https://mcp.example.com/sse",
+        "headers": {
+          "Authorization": "Bearer your-token"
+        }
+      }
+    }
+  }
+}
+```
+
+## Tool Timeouts
+
+By default, tool calls timeout after 30 seconds. Override for slow operations:
+
+```json
+{
+  "tools": {
+    "mcpServers": {
+      "slow-server": {
+        "url": "https://example.com/mcp/",
+        "toolTimeout": 120
+      }
+    }
+  }
+}
+```
+
+The agent will wait up to 120 seconds for tools from this server.
+
+## Built-in Tools Configuration
+
+In addition to MCP servers, nanobot has built-in tools with their own configuration:
+
+### Web Search
+
+<ParamField path="tools.web.search.apiKey" type="string">
+  Brave Search API key for web search functionality.
+</ParamField>
+
+<ParamField path="tools.web.search.maxResults" type="integer" default={5}>
+  Maximum number of search results to return.
+</ParamField>
+
+<ParamField path="tools.web.proxy" type="string">
+  HTTP/SOCKS5 proxy for web requests (e.g. `"http://127.0.0.1:7890"`).
+</ParamField>
+
+```json
+{
+  "tools": {
+    "web": {
+      "search": {
+        "apiKey": "BSAxxxxxxxxxxxxx",
+        "maxResults": 10
+      },
+      "proxy": "http://127.0.0.1:7890"
+    }
+  }
+}
+```
+
+### Shell Execution
+
+<ParamField path="tools.exec.timeout" type="integer" default={60}>
+  Timeout in seconds for shell commands.
+</ParamField>
+
+<ParamField path="tools.exec.pathAppend" type="string">
+  Extra directories to append to `PATH` (e.g. `"/usr/sbin:/opt/bin"`).
+</ParamField>
+
+```json
+{
+  "tools": {
+    "exec": {
+      "timeout": 120,
+      "pathAppend": "/usr/sbin"
+    }
+  }
+}
+```
+
+### Workspace Restriction
+
+<ParamField path="tools.restrictToWorkspace" type="boolean" default={false}>
+  When `true`, restricts **all** agent tools (shell, file read/write/edit, list) to the workspace directory. Prevents path traversal and out-of-scope access.
+</ParamField>
+
+```json
+{
+  "tools": {
+    "restrictToWorkspace": true
+  }
+}
+```
+
+**Security:** Enable this in production to sandbox the agent.
+
+## Complete Example
+
+Full configuration with built-in tools and MCP servers:
+
+```json
+{
+  "tools": {
+    "restrictToWorkspace": false,
+    "web": {
+      "search": {
+        "apiKey": "BSAxxxxxxxxxxxxx",
+        "maxResults": 5
+      },
+      "proxy": "http://127.0.0.1:7890"
+    },
+    "exec": {
+      "timeout": 60,
+      "pathAppend": "/usr/sbin"
+    },
+    "mcpServers": {
+      "filesystem": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"]
+      },
+      "github": {
+        "command": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-github"],
+        "env": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxx"
+        },
+        "toolTimeout": 45
+      },
+      "remote-api": {
+        "url": "https://mcp.example.com/",
+        "headers": {
+          "Authorization": "Bearer your-token"
+        },
+        "toolTimeout": 120
+      }
+    }
+  }
+}
+```
+
+## Compatibility
+
+The MCP configuration format is compatible with:
+- Claude Desktop
+- Cursor IDE
+- Any MCP-compatible client
+
+You can copy server configurations directly from MCP server documentation.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Tools not appearing" icon="circle-question">
+    Check the gateway logs for connection errors:
+
+    ```bash
+    nanobot gateway
+    # Look for "MCP server 'name': connected, X tools registered"
+    ```
+
+    Common issues:
+    - Missing `command` or `url`
+    - Server process fails to start
+    - Network issues for remote servers
+    - Missing environment variables
+  </Accordion>
+
+  <Accordion title="Tool calls timing out" icon="clock">
+    Increase `toolTimeout` for slow operations:
+
+    ```json
+    {
+      "tools": {
+        "mcpServers": {
+          "slow-server": {
+            "url": "https://example.com/mcp/",
+            "toolTimeout": 180
+          }
+        }
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Authentication errors" icon="lock">
+    Verify authentication credentials:
+    - **Stdio:** Check `env` variables are set correctly
+    - **HTTP:** Verify `headers` contain valid tokens
+
+    Example with debug logging:
+    ```json
+    {
+      "tools": {
+        "mcpServers": {
+          "api": {
+            "url": "https://mcp.example.com/",
+            "headers": {
+              "Authorization": "Bearer your-token",
+              "X-Debug": "true"
+            }
+          }
+        }
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Security" icon="shield" href="/configuration/security">
+    Configure access controls and sandboxing
+  </Card>
+  <Card title="MCP Documentation" icon="book" href="https://modelcontextprotocol.io/">
+    Learn more about the Model Context Protocol
+  </Card>
+</CardGroup>

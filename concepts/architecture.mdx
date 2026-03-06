@@ -1,0 +1,218 @@
+---
+title: Architecture Overview
+description: Understanding nanobot's ultra-lightweight architecture
+---
+
+# Architecture Overview
+
+nanobot is an ultra-lightweight AI agent framework that delivers core agent functionality with just ~4,000 lines of code. Its architecture is designed for simplicity, extensibility, and research-readiness.
+
+## System Architecture
+
+The architecture follows a clean event-driven design with four main layers:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Channel Layer                            │
+│  (Telegram, Discord, Slack, CLI, Email, etc.)              │
+└────────────────┬────────────────────────────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Message Bus                              │
+│  (Async queue: InboundMessage → OutboundMessage)           │
+└────────────────┬────────────────────────────────────────────┘
+                 │
+                 ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Agent Loop                               │
+│  Context → LLM → Tools → Response                          │
+└─────┬──────────────────────────────────┬────────────────────┘
+      │                                  │
+      ▼                                  ▼
+┌──────────────┐                  ┌──────────────────┐
+│ Tool Registry│                  │ Session Manager  │
+│ Memory Store │                  │ Subagent Manager │
+│ Skills Loader│                  │ Provider         │
+└──────────────┘                  └──────────────────┘
+```
+
+## Core Components
+
+<CardGroup cols={2}>
+  <Card title="Message Bus" icon="arrows-turn-right">
+    Decouples channels from the agent loop using async queues for inbound and outbound messages.
+  </Card>
+  
+  <Card title="Agent Loop" icon="rotate">
+    The heart of nanobot — processes messages through context building, LLM calls, and tool execution.
+  </Card>
+  
+  <Card title="Tool Registry" icon="screwdriver-wrench">
+    Dynamic tool management system that allows registration and execution of agent capabilities.
+  </Card>
+  
+  <Card title="Context Builder" icon="layer-group">
+    Assembles system prompts from identity, memory, skills, and runtime context.
+  </Card>
+</CardGroup>
+
+## Implementation Details
+
+### AgentLoop Class
+
+The `AgentLoop` class in `nanobot/agent/loop.py` is the core processing engine:
+
+```python
+class AgentLoop:
+    """
+    The agent loop is the core processing engine.
+
+    It:
+    1. Receives messages from the bus
+    2. Builds context with history, memory, skills
+    3. Calls the LLM
+    4. Executes tool calls
+    5. Sends responses back
+    """
+```
+
+**Key responsibilities:**
+
+<Steps>
+  <Step title="Message Processing">
+    Consumes messages from the message bus and dispatches them as async tasks to stay responsive to `/stop` commands.
+  </Step>
+  
+  <Step title="Context Building">
+    Uses `ContextBuilder` to assemble system prompts with identity, memory, skills, and runtime metadata.
+  </Step>
+  
+  <Step title="LLM Interaction">
+    Calls the configured LLM provider with context and available tools, handling streaming and progress updates.
+  </Step>
+  
+  <Step title="Tool Execution">
+    Executes tool calls returned by the LLM through the `ToolRegistry`, with parameter validation and error handling.
+  </Step>
+  
+  <Step title="Session Management">
+    Saves conversation history and triggers memory consolidation when thresholds are reached.
+  </Step>
+</Steps>
+
+### Message Flow
+
+<Accordion title="Detailed Message Flow">
+
+1. **Channel Layer** receives input (e.g., user message in Telegram)
+2. **Message Bus** enqueues an `InboundMessage`
+3. **Agent Loop** dequeues the message and:
+   - Loads session history from `SessionManager`
+   - Builds context with `ContextBuilder` (system prompt + history + current message)
+   - Enters the **agent iteration loop**:
+     - Calls LLM via `LLMProvider`
+     - If tool calls are returned:
+       - Executes tools via `ToolRegistry`
+       - Adds tool results to messages
+       - Continues iteration
+     - If text response is returned:
+       - Breaks loop with final content
+   - Saves updated session history
+   - Publishes `OutboundMessage` to the bus
+4. **Channel Layer** receives outbound message and sends to user
+
+</Accordion>
+
+## Design Principles
+
+<Info>
+  **Separation of Concerns**: Each component has a single, well-defined responsibility.
+</Info>
+
+<Info>
+  **Async-First**: All I/O operations are asynchronous for better concurrency and responsiveness.
+</Info>
+
+<Info>
+  **Provider Abstraction**: LLM providers implement a common interface, making it easy to add new models.
+</Info>
+
+<Info>
+  **Tool Extensibility**: Tools inherit from a base `Tool` class with automatic parameter validation.
+</Info>
+
+## File Structure
+
+```
+nanobot/
+├── agent/
+│   ├── loop.py           # Core agent loop
+│   ├── context.py        # Context building
+│   ├── memory.py         # Memory system
+│   ├── skills.py         # Skills loader
+│   ├── subagent.py       # Background task execution
+│   └── tools/            # Tool implementations
+│       ├── base.py       # Tool base class
+│       ├── registry.py   # Tool registry
+│       ├── filesystem.py # File operations
+│       ├── shell.py      # Command execution
+│       ├── web.py        # Web search/fetch
+│       ├── mcp.py        # MCP integration
+│       └── ...
+├── bus/
+│   ├── events.py         # Message types
+│   └── queue.py          # Message bus
+├── channels/
+│   ├── base.py           # Channel base class
+│   ├── telegram.py       # Telegram integration
+│   ├── discord.py        # Discord integration
+│   └── ...               # Other channels
+├── providers/
+│   ├── base.py           # Provider interface
+│   ├── litellm_provider.py
+│   ├── openai_codex_provider.py
+│   └── ...
+├── session/
+│   └── manager.py        # Session persistence
+└── config/
+    ├── schema.py         # Configuration schema
+    └── loader.py         # Configuration loading
+```
+
+## Performance Characteristics
+
+<Note>
+  **Startup time**: < 1 second (cold start)
+  
+  **Memory footprint**: ~50-100 MB base (excluding LLM provider SDKs)
+  
+  **Message latency**: ~100-500ms (excluding LLM API time)
+  
+  **Concurrent sessions**: Limited only by system resources (async design)
+</Note>
+
+## Extensibility Points
+
+The architecture provides clear extension points:
+
+- **New channels**: Inherit from `BaseChannel` (see [nanobot/channels/base.py:1](/concepts/architecture#baseChannel))
+- **New tools**: Inherit from `Tool` (see [Tools](/concepts/tools))
+- **New providers**: Inherit from `LLMProvider` (see [nanobot/providers/base.py:1](/concepts/architecture#llmprovider))
+- **New skills**: Add markdown files to `skills/` directory (see [Skills](/concepts/skills))
+
+## Related Concepts
+
+<CardGroup cols={3}>
+  <Card title="Agent Loop" icon="rotate" href="/concepts/agent-loop">
+    Deep dive into the iteration logic
+  </Card>
+  
+  <Card title="Tools" icon="wrench" href="/concepts/tools">
+    How tools work and how to create them
+  </Card>
+  
+  <Card title="Memory" icon="brain" href="/concepts/memory">
+    Understanding the memory system
+  </Card>
+</CardGroup>

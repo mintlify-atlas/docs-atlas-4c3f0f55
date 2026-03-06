@@ -1,0 +1,696 @@
+---
+title: Channels Configuration
+description: Connect nanobot to Telegram, Discord, Slack, WhatsApp, and more
+---
+
+Channels connect nanobot to chat platforms. Each channel has its own configuration section under `channels`.
+
+## Global Channel Settings
+
+<ParamField path="channels.sendProgress" type="boolean" default={true}>
+  Stream agent's text progress to the channel in real-time.
+</ParamField>
+
+<ParamField path="channels.sendToolHints" type="boolean" default={false}>
+  Stream tool-call hints (e.g. `read_file("...")`) to show what the agent is doing.
+</ParamField>
+
+## Channel Configurations
+
+### Telegram
+
+Uses long polling — no webhook or public IP required.
+
+<ParamField path="channels.telegram.enabled" type="boolean" default={false} required>
+  Enable Telegram channel.
+</ParamField>
+
+<ParamField path="channels.telegram.token" type="string" required>
+  Bot token from @BotFather.
+</ParamField>
+
+<ParamField path="channels.telegram.allowFrom" type="array" default={[]}>
+  Allowed user IDs or usernames. Empty = allow all (v0.1.4.post3 and earlier); newer versions require `["*"]` for all.
+</ParamField>
+
+<ParamField path="channels.telegram.proxy" type="string">
+  HTTP/SOCKS5 proxy URL (e.g. `"http://127.0.0.1:7890"` or `"socks5://127.0.0.1:1080"`).
+</ParamField>
+
+<ParamField path="channels.telegram.replyToMessage" type="boolean" default={false}>
+  If true, bot replies quote the original user message.
+</ParamField>
+
+<CodeGroup>
+```json Basic Configuration
+{
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11",
+      "allowFrom": ["@yourUsername", "123456789"]
+    }
+  }
+}
+```
+
+```json With Proxy
+{
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11",
+      "allowFrom": ["@yourUsername"],
+      "proxy": "http://127.0.0.1:7890",
+      "replyToMessage": true
+    }
+  }
+}
+```
+</CodeGroup>
+
+---
+
+### Discord
+
+Requires Message Content intent enabled in Discord Developer Portal.
+
+<ParamField path="channels.discord.enabled" type="boolean" default={false} required>
+  Enable Discord channel.
+</ParamField>
+
+<ParamField path="channels.discord.token" type="string" required>
+  Bot token from Discord Developer Portal.
+</ParamField>
+
+<ParamField path="channels.discord.allowFrom" type="array" default={[]}>
+  Allowed user IDs. Empty = allow all users.
+</ParamField>
+
+<ParamField path="channels.discord.gatewayUrl" type="string" default="wss://gateway.discord.gg/?v=10&encoding=json">
+  Discord Gateway WebSocket URL.
+</ParamField>
+
+<ParamField path="channels.discord.intents" type="integer" default={37377}>
+  Gateway intents bitmask. Default includes: GUILDS + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT.
+</ParamField>
+
+<ParamField path="channels.discord.groupPolicy" type="string" default="mention">
+  How to respond in group channels:
+  - `"mention"` — Only respond when @mentioned
+  - `"open"` — Respond to all messages
+</ParamField>
+
+<CodeGroup>
+```json Basic Configuration
+{
+  "channels": {
+    "discord": {
+      "enabled": true,
+      "token": "your-bot-token",
+      "allowFrom": ["123456789012345678"],
+      "groupPolicy": "mention"
+    }
+  }
+}
+```
+
+```json Open Group Policy
+{
+  "channels": {
+    "discord": {
+      "enabled": true,
+      "token": "your-bot-token",
+      "allowFrom": ["123456789012345678"],
+      "groupPolicy": "open"
+    }
+  }
+}
+```
+</CodeGroup>
+
+---
+
+### WhatsApp
+
+Requires Node.js ≥18 and uses QR code pairing.
+
+<ParamField path="channels.whatsapp.enabled" type="boolean" default={false} required>
+  Enable WhatsApp channel.
+</ParamField>
+
+<ParamField path="channels.whatsapp.bridgeUrl" type="string" default="ws://localhost:3001">
+  WebSocket URL for WhatsApp bridge.
+</ParamField>
+
+<ParamField path="channels.whatsapp.bridgeToken" type="string">
+  Shared token for bridge authentication (optional but recommended).
+</ParamField>
+
+<ParamField path="channels.whatsapp.allowFrom" type="array" default={[]}>
+  Allowed phone numbers (e.g. `["+1234567890"]`).
+</ParamField>
+
+```json WhatsApp Configuration
+{
+  "channels": {
+    "whatsapp": {
+      "enabled": true,
+      "bridgeUrl": "ws://localhost:3001",
+      "bridgeToken": "your-secret-token",
+      "allowFrom": ["+1234567890"]
+    }
+  }
+}
+```
+
+**Setup:**
+```bash
+# Terminal 1: Start bridge and scan QR
+nanobot channels login
+
+# Terminal 2: Start gateway
+nanobot gateway
+```
+
+---
+
+### Slack
+
+Uses Socket Mode — no public URL required.
+
+<ParamField path="channels.slack.enabled" type="boolean" default={false} required>
+  Enable Slack channel.
+</ParamField>
+
+<ParamField path="channels.slack.mode" type="string" default="socket">
+  Connection mode (only `"socket"` supported currently).
+</ParamField>
+
+<ParamField path="channels.slack.botToken" type="string" required>
+  Bot token (`xoxb-...`) from OAuth & Permissions.
+</ParamField>
+
+<ParamField path="channels.slack.appToken" type="string" required>
+  App-Level token (`xapp-...`) from Socket Mode settings.
+</ParamField>
+
+<ParamField path="channels.slack.userTokenReadOnly" type="boolean" default={true}>
+  Use user token for read-only operations.
+</ParamField>
+
+<ParamField path="channels.slack.replyInThread" type="boolean" default={true}>
+  Reply in threads instead of channel root.
+</ParamField>
+
+<ParamField path="channels.slack.reactEmoji" type="string" default="eyes">
+  Emoji reaction to acknowledge messages (e.g. `"eyes"`, `"robot_face"`).
+</ParamField>
+
+<ParamField path="channels.slack.allowFrom" type="array" default={[]}>
+  Allowed Slack user IDs (sender-level access control).
+</ParamField>
+
+<ParamField path="channels.slack.groupPolicy" type="string" default="mention">
+  Group/channel response policy:
+  - `"mention"` — Only respond when @mentioned
+  - `"open"` — Respond to all messages
+  - `"allowlist"` — Only respond in allowed channels
+</ParamField>
+
+<ParamField path="channels.slack.groupAllowFrom" type="array" default={[]}>
+  Allowed channel IDs (used when `groupPolicy` is `"allowlist"`).
+</ParamField>
+
+<ParamField path="channels.slack.dm.enabled" type="boolean" default={true}>
+  Enable DM responses.
+</ParamField>
+
+<ParamField path="channels.slack.dm.policy" type="string" default="open">
+  DM response policy: `"open"` or `"allowlist"`.
+</ParamField>
+
+<ParamField path="channels.slack.dm.allowFrom" type="array" default={[]}>
+  Allowed user IDs for DMs (used when policy is `"allowlist"`).
+</ParamField>
+
+<CodeGroup>
+```json Basic Configuration
+{
+  "channels": {
+    "slack": {
+      "enabled": true,
+      "botToken": "xoxb-your-bot-token",
+      "appToken": "xapp-your-app-token",
+      "allowFrom": ["U01234ABCDE"],
+      "groupPolicy": "mention"
+    }
+  }
+}
+```
+
+```json Advanced Configuration
+{
+  "channels": {
+    "slack": {
+      "enabled": true,
+      "botToken": "xoxb-your-bot-token",
+      "appToken": "xapp-your-app-token",
+      "replyInThread": true,
+      "reactEmoji": "robot_face",
+      "groupPolicy": "allowlist",
+      "groupAllowFrom": ["C01234ABCDE"],
+      "dm": {
+        "enabled": true,
+        "policy": "open"
+      }
+    }
+  }
+}
+```
+</CodeGroup>
+
+---
+
+### Feishu (飞书)
+
+Uses WebSocket long connection — no public IP required.
+
+<ParamField path="channels.feishu.enabled" type="boolean" default={false} required>
+  Enable Feishu channel.
+</ParamField>
+
+<ParamField path="channels.feishu.appId" type="string" required>
+  App ID from Feishu Open Platform.
+</ParamField>
+
+<ParamField path="channels.feishu.appSecret" type="string" required>
+  App Secret from Feishu Open Platform.
+</ParamField>
+
+<ParamField path="channels.feishu.encryptKey" type="string">
+  Encrypt Key for event subscription (optional for WebSocket mode).
+</ParamField>
+
+<ParamField path="channels.feishu.verificationToken" type="string">
+  Verification Token for event subscription (optional for WebSocket mode).
+</ParamField>
+
+<ParamField path="channels.feishu.allowFrom" type="array" default={[]}>
+  Allowed user open_ids. Use `["*"]` to allow all users.
+</ParamField>
+
+<ParamField path="channels.feishu.reactEmoji" type="string" default="THUMBSUP">
+  Emoji type for message reactions (e.g. `THUMBSUP`, `OK`, `DONE`, `SMILE`).
+</ParamField>
+
+```json Feishu Configuration
+{
+  "channels": {
+    "feishu": {
+      "enabled": true,
+      "appId": "cli_xxx",
+      "appSecret": "xxx",
+      "allowFrom": ["ou_YOUR_OPEN_ID"],
+      "reactEmoji": "THUMBSUP"
+    }
+  }
+}
+```
+
+---
+
+### DingTalk (钉钉)
+
+Uses Stream Mode — no public IP required.
+
+<ParamField path="channels.dingtalk.enabled" type="boolean" default={false} required>
+  Enable DingTalk channel.
+</ParamField>
+
+<ParamField path="channels.dingtalk.clientId" type="string" required>
+  AppKey (Client ID) from DingTalk Open Platform.
+</ParamField>
+
+<ParamField path="channels.dingtalk.clientSecret" type="string" required>
+  AppSecret (Client Secret) from DingTalk Open Platform.
+</ParamField>
+
+<ParamField path="channels.dingtalk.allowFrom" type="array" default={[]}>
+  Allowed staff IDs. Use `["*"]` to allow all users.
+</ParamField>
+
+```json DingTalk Configuration
+{
+  "channels": {
+    "dingtalk": {
+      "enabled": true,
+      "clientId": "YOUR_APP_KEY",
+      "clientSecret": "YOUR_APP_SECRET",
+      "allowFrom": ["YOUR_STAFF_ID"]
+    }
+  }
+}
+```
+
+---
+
+### QQ (QQ单聊)
+
+Uses botpy SDK with WebSocket — no public IP required. Currently supports **private messages only**.
+
+<ParamField path="channels.qq.enabled" type="boolean" default={false} required>
+  Enable QQ channel.
+</ParamField>
+
+<ParamField path="channels.qq.appId" type="string" required>
+  App ID from QQ Open Platform (q.qq.com).
+</ParamField>
+
+<ParamField path="channels.qq.secret" type="string" required>
+  App Secret from QQ Open Platform.
+</ParamField>
+
+<ParamField path="channels.qq.allowFrom" type="array" default={[]}>
+  Allowed user openids. Empty = public access, `["*"]` = explicit public access.
+</ParamField>
+
+```json QQ Configuration
+{
+  "channels": {
+    "qq": {
+      "enabled": true,
+      "appId": "YOUR_APP_ID",
+      "secret": "YOUR_APP_SECRET",
+      "allowFrom": ["YOUR_OPENID"]
+    }
+  }
+}
+```
+
+---
+
+### Matrix (Element)
+
+Requires `pip install nanobot-ai[matrix]` for E2EE support.
+
+<ParamField path="channels.matrix.enabled" type="boolean" default={false} required>
+  Enable Matrix channel.
+</ParamField>
+
+<ParamField path="channels.matrix.homeserver" type="string" default="https://matrix.org">
+  Matrix homeserver URL.
+</ParamField>
+
+<ParamField path="channels.matrix.accessToken" type="string" required>
+  Access token for bot account.
+</ParamField>
+
+<ParamField path="channels.matrix.userId" type="string" required>
+  Matrix user ID (e.g. `@bot:matrix.org`).
+</ParamField>
+
+<ParamField path="channels.matrix.deviceId" type="string" required>
+  Device ID (needed to persist E2EE state across restarts).
+</ParamField>
+
+<ParamField path="channels.matrix.e2eeEnabled" type="boolean" default={true}>
+  Enable end-to-end encryption support.
+</ParamField>
+
+<ParamField path="channels.matrix.syncStopGraceSeconds" type="integer" default={2}>
+  Max seconds to wait for sync loop to stop gracefully before cancellation.
+</ParamField>
+
+<ParamField path="channels.matrix.maxMediaBytes" type="integer" default={20971520}>
+  Max attachment size in bytes (default: 20MB).
+</ParamField>
+
+<ParamField path="channels.matrix.allowFrom" type="array" default={[]}>
+  Allowed user IDs. Empty = all senders allowed.
+</ParamField>
+
+<ParamField path="channels.matrix.groupPolicy" type="string" default="open">
+  Group/room response policy:
+  - `"open"` — Respond to all messages
+  - `"mention"` — Only respond when mentioned
+  - `"allowlist"` — Only respond in allowed rooms
+</ParamField>
+
+<ParamField path="channels.matrix.groupAllowFrom" type="array" default={[]}>
+  Allowed room IDs (used when `groupPolicy` is `"allowlist"`).
+</ParamField>
+
+<ParamField path="channels.matrix.allowRoomMentions" type="boolean" default={false}>
+  Accept `@room` mentions in mention mode.
+</ParamField>
+
+```json Matrix Configuration
+{
+  "channels": {
+    "matrix": {
+      "enabled": true,
+      "homeserver": "https://matrix.org",
+      "userId": "@nanobot:matrix.org",
+      "accessToken": "syt_xxx",
+      "deviceId": "NANOBOT01",
+      "e2eeEnabled": true,
+      "allowFrom": ["@your_user:matrix.org"],
+      "groupPolicy": "mention"
+    }
+  }
+}
+```
+
+---
+
+### Email
+
+Polls IMAP for incoming mail and replies via SMTP.
+
+<ParamField path="channels.email.enabled" type="boolean" default={false} required>
+  Enable Email channel.
+</ParamField>
+
+<ParamField path="channels.email.consentGranted" type="boolean" default={false} required>
+  Explicit permission to access mailbox data. Must be `true` to enable.
+</ParamField>
+
+<ParamField path="channels.email.imapHost" type="string" required>
+  IMAP server hostname (e.g. `imap.gmail.com`).
+</ParamField>
+
+<ParamField path="channels.email.imapPort" type="integer" default={993}>
+  IMAP server port.
+</ParamField>
+
+<ParamField path="channels.email.imapUsername" type="string" required>
+  IMAP username (usually your email address).
+</ParamField>
+
+<ParamField path="channels.email.imapPassword" type="string" required>
+  IMAP password or app password.
+</ParamField>
+
+<ParamField path="channels.email.imapMailbox" type="string" default="INBOX">
+  IMAP mailbox to monitor.
+</ParamField>
+
+<ParamField path="channels.email.imapUseSsl" type="boolean" default={true}>
+  Use SSL for IMAP connection.
+</ParamField>
+
+<ParamField path="channels.email.smtpHost" type="string" required>
+  SMTP server hostname (e.g. `smtp.gmail.com`).
+</ParamField>
+
+<ParamField path="channels.email.smtpPort" type="integer" default={587}>
+  SMTP server port.
+</ParamField>
+
+<ParamField path="channels.email.smtpUsername" type="string" required>
+  SMTP username (usually your email address).
+</ParamField>
+
+<ParamField path="channels.email.smtpPassword" type="string" required>
+  SMTP password or app password.
+</ParamField>
+
+<ParamField path="channels.email.smtpUseTls" type="boolean" default={true}>
+  Use STARTTLS for SMTP connection.
+</ParamField>
+
+<ParamField path="channels.email.smtpUseSsl" type="boolean" default={false}>
+  Use SSL/TLS for SMTP connection (port 465).
+</ParamField>
+
+<ParamField path="channels.email.fromAddress" type="string" required>
+  Email address to send from.
+</ParamField>
+
+<ParamField path="channels.email.autoReplyEnabled" type="boolean" default={true}>
+  If false, read emails but don't send automatic replies.
+</ParamField>
+
+<ParamField path="channels.email.pollIntervalSeconds" type="integer" default={30}>
+  How often to check for new emails (seconds).
+</ParamField>
+
+<ParamField path="channels.email.markSeen" type="boolean" default={true}>
+  Mark processed emails as seen.
+</ParamField>
+
+<ParamField path="channels.email.maxBodyChars" type="integer" default={12000}>
+  Maximum email body characters to process.
+</ParamField>
+
+<ParamField path="channels.email.subjectPrefix" type="string" default="Re: ">
+  Subject line prefix for replies.
+</ParamField>
+
+<ParamField path="channels.email.allowFrom" type="array" default={[]}>
+  Allowed sender email addresses.
+</ParamField>
+
+<CodeGroup>
+```json Gmail Configuration
+{
+  "channels": {
+    "email": {
+      "enabled": true,
+      "consentGranted": true,
+      "imapHost": "imap.gmail.com",
+      "imapPort": 993,
+      "imapUsername": "my-nanobot@gmail.com",
+      "imapPassword": "your-app-password",
+      "smtpHost": "smtp.gmail.com",
+      "smtpPort": 587,
+      "smtpUsername": "my-nanobot@gmail.com",
+      "smtpPassword": "your-app-password",
+      "fromAddress": "my-nanobot@gmail.com",
+      "allowFrom": ["your-email@gmail.com"]
+    }
+  }
+}
+```
+
+```json Read-Only Mode
+{
+  "channels": {
+    "email": {
+      "enabled": true,
+      "consentGranted": true,
+      "imapHost": "imap.gmail.com",
+      "imapUsername": "my-nanobot@gmail.com",
+      "imapPassword": "your-app-password",
+      "autoReplyEnabled": false,
+      "allowFrom": ["*"]
+    }
+  }
+}
+```
+</CodeGroup>
+
+---
+
+### Mochat
+
+Uses Socket.IO WebSocket by default, with HTTP polling fallback.
+
+<ParamField path="channels.mochat.enabled" type="boolean" default={false} required>
+  Enable Mochat channel.
+</ParamField>
+
+<ParamField path="channels.mochat.baseUrl" type="string" default="https://mochat.io">
+  Mochat API base URL.
+</ParamField>
+
+<ParamField path="channels.mochat.socketUrl" type="string">
+  Socket.IO server URL (defaults to `baseUrl` if empty).
+</ParamField>
+
+<ParamField path="channels.mochat.socketPath" type="string" default="/socket.io">
+  Socket.IO endpoint path.
+</ParamField>
+
+<ParamField path="channels.mochat.clawToken" type="string" required>
+  Claw API token for authentication.
+</ParamField>
+
+<ParamField path="channels.mochat.agentUserId" type="string" required>
+  Agent's user ID in Mochat.
+</ParamField>
+
+<ParamField path="channels.mochat.sessions" type="array" default={[]}>
+  Session IDs to monitor. Use `["*"]` for all sessions.
+</ParamField>
+
+<ParamField path="channels.mochat.panels" type="array" default={[]}>
+  Panel IDs to monitor. Use `["*"]` for all panels.
+</ParamField>
+
+<ParamField path="channels.mochat.allowFrom" type="array" default={[]}>
+  Allowed user IDs.
+</ParamField>
+
+<ParamField path="channels.mochat.replyDelayMode" type="string" default="non-mention">
+  Reply delay mode: `"off"` or `"non-mention"`.
+</ParamField>
+
+<ParamField path="channels.mochat.replyDelayMs" type="integer" default={120000}>
+  Reply delay in milliseconds (default: 2 minutes).
+</ParamField>
+
+```json Mochat Configuration
+{
+  "channels": {
+    "mochat": {
+      "enabled": true,
+      "baseUrl": "https://mochat.io",
+      "clawToken": "claw_xxx",
+      "agentUserId": "6982abcdef",
+      "sessions": ["*"],
+      "panels": ["*"],
+      "replyDelayMode": "non-mention",
+      "replyDelayMs": 120000
+    }
+  }
+}
+```
+
+## Running Multiple Channels
+
+You can enable multiple channels simultaneously:
+
+```json Multiple Channels
+{
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "token": "...",
+      "allowFrom": ["@yourUsername"]
+    },
+    "discord": {
+      "enabled": true,
+      "token": "...",
+      "allowFrom": ["123456789012345678"]
+    },
+    "slack": {
+      "enabled": true,
+      "botToken": "xoxb-...",
+      "appToken": "xapp-..."
+    }
+  }
+}
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="MCP Servers" icon="plug" href="/configuration/mcp">
+    Connect external tools via Model Context Protocol
+  </Card>
+  <Card title="Security" icon="shield" href="/configuration/security">
+    Configure access controls and sandboxing
+  </Card>
+</CardGroup>

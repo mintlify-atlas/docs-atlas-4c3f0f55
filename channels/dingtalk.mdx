@@ -1,0 +1,217 @@
+---
+title: "DingTalk (钉钉)"
+description: "Connect nanobot to DingTalk using Stream Mode (no public IP required)"
+icon: ""
+---
+
+DingTalk integration uses Stream Mode, eliminating the need for a public IP or webhook configuration.
+
+## Features
+
+- ✅ Stream Mode (no public IP required)
+- ✅ AppKey and AppSecret authentication
+- ✅ Staff ID-based access control
+- ✅ Simple setup and configuration
+
+## Setup
+
+<Steps>
+  <Step title="Create a DingTalk bot">
+    1. Visit [DingTalk Open Platform](https://open-dev.dingtalk.com/)
+    2. Click **Create Application** (创建应用)
+    3. Choose **Internal Application** (企业内部应用)
+    4. Fill in application name and description
+  </Step>
+
+  <Step title="Add Robot capability">
+    1. In your application, go to **Application Functions** (应用功能)
+    2. Click **Add Robot** (添加机器人)
+    3. Toggle **Stream Mode** (长连接模式) to ON
+    4. Save configuration
+    
+    <Note>Stream Mode requires nanobot to be running to receive messages</Note>
+  </Step>
+
+  <Step title="Configure permissions">
+    In **Permissions** (权限管理):
+    
+    Add necessary permissions:
+    - Send messages to users
+    - Receive messages from users
+    - Access basic user info (optional)
+    
+    Apply and wait for approval if required.
+  </Step>
+
+  <Step title="Get credentials">
+    In **Credentials & Basic Info** (凭证与基础信息):
+    
+    Copy:
+    - **AppKey** (also called Client ID)
+    - **AppSecret** (also called Client Secret)
+  </Step>
+
+  <Step title="Publish the app">
+    1. Go to **Version Management** (版本管理)
+    2. Create a version and submit for review
+    3. Or publish to internal organization only
+  </Step>
+
+  <Step title="Configure nanobot">
+    Edit `~/.nanobot/config.json`:
+
+    ```json
+    {
+      "channels": {
+        "dingtalk": {
+          "enabled": true,
+          "clientId": "YOUR_APP_KEY",
+          "clientSecret": "YOUR_APP_SECRET",
+          "allowFrom": ["YOUR_STAFF_ID"]
+        }
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Start the gateway">
+    ```bash
+    nanobot gateway
+    ```
+    
+    You should see:
+    ```
+    DingTalk channel connected via Stream Mode
+    ```
+  </Step>
+
+  <Step title="Find your Staff ID">
+    1. Message your bot in DingTalk
+    2. Check nanobot logs — it will display the sender's Staff ID
+    3. Copy the Staff ID and add it to `allowFrom` in config
+    4. Restart gateway if needed
+    
+    Alternatively, use `["*"]` to allow all users (not recommended for production).
+  </Step>
+</Steps>
+
+## Configuration Options
+
+<ParamField path="enabled" type="boolean" required>
+  Enable the DingTalk channel
+</ParamField>
+
+<ParamField path="clientId" type="string" required>
+  AppKey (Client ID) from DingTalk Open Platform
+</ParamField>
+
+<ParamField path="clientSecret" type="string" required>
+  AppSecret (Client Secret) from DingTalk Open Platform
+</ParamField>
+
+<ParamField path="allowFrom" type="array" required>
+  List of DingTalk Staff IDs allowed to interact with the bot
+  
+  Examples:
+  - Single user: `["123456789"]`
+  - Multiple users: `["123456789", "987654321"]`
+  - All users: `["*"]` (not recommended for production)
+  
+  <Note>Find Staff IDs in nanobot logs when users message the bot</Note>
+</ParamField>
+
+## Stream Mode vs Webhook
+
+<Accordion title="Understanding connection modes">
+  DingTalk supports two ways to receive events:
+
+  ### Stream Mode — Recommended
+  - ✅ No public IP required
+  - ✅ No SSL certificate needed
+  - ✅ Works behind firewall/NAT
+  - ✅ Simpler setup
+  - This is what nanobot uses by default
+
+  ### Webhook Mode
+  - ❌ Requires public IP
+  - ❌ Requires HTTPS with valid certificate
+  - ❌ More complex setup
+  - Only use if you have specific webhook requirements
+</Accordion>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Bot doesn't respond">
+    1. **Check Stream Mode**: Verify Stream Mode is enabled in robot settings
+    2. **Check Staff ID**: Ensure your Staff ID is in `allowFrom`
+    3. **Check permissions**: Verify all required permissions are approved
+    4. **Check app status**: App must be published (at least to internal org)
+    5. **Check logs**: Run `nanobot gateway -v` for detailed logs
+  </Accordion>
+
+  <Accordion title="Stream connection fails">
+    1. Verify AppKey (clientId) and AppSecret (clientSecret) are correct
+    2. Check internet connectivity
+    3. Ensure no firewall blocks Stream Mode connections
+    4. Try restarting gateway: `nanobot gateway`
+    5. Check DingTalk Open Platform status
+  </Accordion>
+
+  <Accordion title="Permission denied errors">
+    If you see permission errors:
+    
+    1. Go to DingTalk Open Platform → Your App → Permissions
+    2. Verify all required permissions are added and **approved**
+    3. Some permissions require admin approval
+    4. Wait for approval, then restart gateway
+  </Accordion>
+
+  <Accordion title="Cannot find Staff ID">
+    To get your Staff ID:
+    
+    1. Temporarily set `allowFrom: ["*"]`
+    2. Restart gateway
+    3. Send a message to the bot
+    4. Check logs — Staff ID will be displayed
+    5. Copy the Staff ID and add it to `allowFrom`
+    6. Remove `"*"` and restart gateway
+  </Accordion>
+
+  <Accordion title="App not published error">
+    If messages aren't received:
+    
+    1. Go to **Version Management** in DingTalk Open Platform
+    2. Ensure app is published (even just to internal users)
+    3. Check app status is "Active" or "Online"
+    4. Restart gateway after publishing
+  </Accordion>
+</AccordionGroup>
+
+## Complete Example
+
+Full configuration with all options:
+
+```json
+{
+  "channels": {
+    "dingtalk": {
+      "enabled": true,
+      "clientId": "dingabcdef123456",
+      "clientSecret": "abcdefghijklmnopqrstuvwxyz123456",
+      "allowFrom": ["123456789"]
+    }
+  }
+}
+```
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="Configuration Overview" icon="gear" href="/configuration/channels">
+    Learn about channel configuration
+  </Card>
+  <Card title="Security Settings" icon="shield" href="/configuration/security">
+    Set up access control
+  </Card>
+</CardGroup>

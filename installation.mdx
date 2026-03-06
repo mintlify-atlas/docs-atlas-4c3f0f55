@@ -1,0 +1,530 @@
+---
+title: Installation
+description: Install nanobot with pip, uv, Docker, or from source
+---
+
+## System Requirements
+
+Before installing nanobot, ensure your system meets these requirements:
+
+<CardGroup cols={2}>
+  <Card title="Python Version" icon="python">
+    **Python ≥3.11** required
+    
+    Check your version:
+    ```bash
+    python --version
+    ```
+  </Card>
+  
+  <Card title="Optional Dependencies" icon="box">
+    - **Node.js ≥18** (for WhatsApp integration)
+    - **Docker** (for containerized deployment)
+    - **Matrix support** (install with `pip install nanobot-ai[matrix]`)
+  </Card>
+</CardGroup>
+
+<Warning>
+  Python 3.10 and earlier are **not supported**. nanobot requires Python 3.11 or newer for optimal performance and modern language features.
+</Warning>
+
+## Installation Methods
+
+Choose the installation method that best fits your use case:
+
+<Tabs>
+  <Tab title="pip (Stable)">
+    ### Install from PyPI
+
+    The simplest way to install nanobot is via pip:
+
+    ```bash
+    pip install nanobot-ai
+    ```
+
+    This installs the latest stable release from PyPI.
+
+    <Tip>
+      Use a virtual environment to avoid conflicts with other Python packages:
+      ```bash
+      python -m venv venv
+      source venv/bin/activate  # On Windows: venv\Scripts\activate
+      pip install nanobot-ai
+      ```
+    </Tip>
+
+    **Verify installation:**
+
+    ```bash
+    nanobot --version
+    ```
+
+    You should see output like:
+    ```
+    🐈 nanobot v0.1.4.post3
+    ```
+  </Tab>
+
+  <Tab title="uv (Fast)">
+    ### Install with uv
+
+    [uv](https://github.com/astral-sh/uv) is a fast Python package installer written in Rust. It's significantly faster than pip:
+
+    ```bash
+    uv tool install nanobot-ai
+    ```
+
+    **Benefits of uv:**
+    - 10-100x faster than pip
+    - Automatic virtual environment management
+    - Better dependency resolution
+
+    <Note>
+      If you don't have uv installed:
+      ```bash
+      curl -LsSf https://astral.sh/uv/install.sh | sh
+      ```
+    </Note>
+
+    **Verify installation:**
+
+    ```bash
+    nanobot --version
+    ```
+  </Tab>
+
+  <Tab title="Source (Latest)">
+    ### Install from Source
+
+    Get the latest features and bug fixes by installing directly from the GitHub repository:
+
+    ```bash
+    git clone https://github.com/HKUDS/nanobot.git
+    cd nanobot
+    pip install -e .
+    ```
+
+    The `-e` flag installs in **editable mode**, meaning:
+    - Changes to the source code take effect immediately
+    - Perfect for development and experimentation
+    - You can easily pull updates with `git pull`
+
+    **Verify installation:**
+
+    ```bash
+    nanobot --version
+    ```
+
+    <Tip>
+      **For contributors**: Install development dependencies:
+      ```bash
+      pip install -e ".[dev]"
+      ```
+      This includes pytest, ruff, and other dev tools.
+    </Tip>
+  </Tab>
+
+  <Tab title="Docker">
+    ### Docker Installation
+
+    Run nanobot in an isolated container without installing Python locally.
+
+    **Prerequisites:**
+    - Docker installed ([Get Docker](https://docs.docker.com/get-docker/))
+
+    #### Using Docker Compose (Recommended)
+
+    ```bash
+    git clone https://github.com/HKUDS/nanobot.git
+    cd nanobot
+    
+    # First-time setup
+    docker compose run --rm nanobot-cli onboard
+    
+    # Edit config (add your API keys)
+    vim ~/.nanobot/config.json
+    
+    # Start gateway
+    docker compose up -d nanobot-gateway
+    
+    # View logs
+    docker compose logs -f nanobot-gateway
+    ```
+
+    #### Using Docker Directly
+
+    ```bash
+    # Build the image
+    docker build -t nanobot .
+    
+    # Initialize config
+    docker run -v ~/.nanobot:/root/.nanobot --rm nanobot onboard
+    
+    # Edit config on host
+    vim ~/.nanobot/config.json
+    
+    # Run gateway
+    docker run -v ~/.nanobot:/root/.nanobot -p 18790:18790 nanobot gateway
+    
+    # Or run a single command
+    docker run -v ~/.nanobot:/root/.nanobot --rm nanobot agent -m "Hello!"
+    ```
+
+    <Note>
+      The `-v ~/.nanobot:/root/.nanobot` flag mounts your local config directory into the container, so your configuration and workspace persist across container restarts.
+    </Note>
+
+    **Docker Compose Commands:**
+
+    ```bash
+    # Start services
+    docker compose up -d nanobot-gateway
+    
+    # Stop services
+    docker compose down
+    
+    # View logs
+    docker compose logs -f nanobot-gateway
+    
+    # Run CLI command
+    docker compose run --rm nanobot-cli agent -m "Hello!"
+    
+    # Restart after config changes
+    docker compose restart nanobot-gateway
+    ```
+  </Tab>
+</Tabs>
+
+## Platform-Specific Instructions
+
+<AccordionGroup>
+  <Accordion title="macOS">
+    ### macOS Installation
+
+    **Install Python 3.11+ via Homebrew:**
+
+    ```bash
+    brew install python@3.11
+    ```
+
+    **Install nanobot:**
+
+    ```bash
+    pip3 install nanobot-ai
+    # or
+    uv tool install nanobot-ai
+    ```
+
+    **For WhatsApp support** (requires Node.js):
+
+    ```bash
+    brew install node
+    ```
+
+    <Tip>
+      macOS includes Python 2.7 by default. Make sure you're using Python 3.11+ with `python3 --version`.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Linux (Ubuntu/Debian)">
+    ### Ubuntu/Debian Installation
+
+    **Install Python 3.11+ and pip:**
+
+    ```bash
+    sudo apt update
+    sudo apt install python3.11 python3.11-venv python3-pip
+    ```
+
+    **Install nanobot:**
+
+    ```bash
+    pip install nanobot-ai
+    # or
+    uv tool install nanobot-ai
+    ```
+
+    **For WhatsApp support:**
+
+    ```bash
+    # Install Node.js 18+
+    curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+    sudo apt install -y nodejs
+    ```
+
+    <Note>
+      On some distributions, you may need to use `pip3` instead of `pip` and `python3` instead of `python`.
+    </Note>
+  </Accordion>
+
+  <Accordion title="Linux (Fedora/RHEL)">
+    ### Fedora/RHEL Installation
+
+    **Install Python 3.11+ and pip:**
+
+    ```bash
+    sudo dnf install python3.11 python3-pip
+    ```
+
+    **Install nanobot:**
+
+    ```bash
+    pip install nanobot-ai
+    # or
+    uv tool install nanobot-ai
+    ```
+
+    **For WhatsApp support:**
+
+    ```bash
+    sudo dnf install nodejs npm
+    ```
+  </Accordion>
+
+  <Accordion title="Windows">
+    ### Windows Installation
+
+    **Install Python 3.11+ from [python.org](https://www.python.org/downloads/)**
+
+    During installation:
+    - ✅ Check "Add Python to PATH"
+    - ✅ Check "Install pip"
+
+    **Install nanobot via PowerShell or Command Prompt:**
+
+    ```powershell
+    pip install nanobot-ai
+    ```
+
+    **For WhatsApp support**, install Node.js from [nodejs.org](https://nodejs.org/)
+
+    <Warning>
+      Windows paths with spaces may cause issues. Use quotes when specifying paths:
+      ```powershell
+      nanobot agent --workspace "C:\Users\Your Name\.nanobot\workspace"
+      ```
+    </Warning>
+  </Accordion>
+</AccordionGroup>
+
+## Optional Dependencies
+
+### Matrix/Element Support
+
+For Matrix (Element) channel integration with end-to-end encryption:
+
+```bash
+pip install nanobot-ai[matrix]
+```
+
+This installs:
+- `matrix-nio[e2e]` - Matrix client with E2EE support
+- `mistune` - Markdown parsing
+- `nh3` - HTML sanitization
+
+### Development Dependencies
+
+For contributing to nanobot or running tests:
+
+```bash
+pip install nanobot-ai[dev]
+```
+
+This includes:
+- `pytest` and `pytest-asyncio` - Testing framework
+- `ruff` - Fast Python linter and formatter
+- All Matrix dependencies
+
+## Verification Steps
+
+After installation, verify everything is working:
+
+<Steps>
+  <Step title="Check version">
+    ```bash
+    nanobot --version
+    ```
+    
+    Expected output:
+    ```
+    🐈 nanobot v0.1.4.post3
+    ```
+  </Step>
+
+  <Step title="Initialize configuration">
+    ```bash
+    nanobot onboard
+    ```
+    
+    This creates:
+    - `~/.nanobot/config.json` - Configuration file
+    - `~/.nanobot/workspace/` - Working directory
+    - `~/.nanobot/workspace/MEMORY.md` - Persistent memory
+    - `~/.nanobot/workspace/HEARTBEAT.md` - Periodic tasks
+  </Step>
+
+  <Step title="Check status">
+    ```bash
+    nanobot status
+    ```
+    
+    You should see:
+    ```
+    🐈 nanobot Status
+    
+    Config: /home/user/.nanobot/config.json ✓
+    Workspace: /home/user/.nanobot/workspace ✓
+    Model: anthropic/claude-opus-4-5
+    OpenRouter: not set
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  Configuration is empty by default. You'll need to add your API keys before using nanobot. See the [Quick Start](/quickstart) guide for next steps.
+</Note>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Command not found: nanobot">
+    **Issue**: Shell can't find the `nanobot` command after installation.
+
+    **Solutions**:
+
+    1. **Check if Python scripts directory is in PATH**:
+       ```bash
+       # Linux/macOS
+       echo $PATH | grep -o "[^:]*python[^:]*"
+       
+       # Windows PowerShell
+       $env:PATH -split ';' | Select-String python
+       ```
+
+    2. **Find where pip installed nanobot**:
+       ```bash
+       pip show nanobot-ai | grep Location
+       ```
+
+    3. **Add to PATH** (Linux/macOS):
+       ```bash
+       # Add to ~/.bashrc or ~/.zshrc
+       export PATH="$HOME/.local/bin:$PATH"
+       ```
+
+    4. **Use Python module directly** (temporary workaround):
+       ```bash
+       python -m nanobot.cli.commands --version
+       ```
+  </Accordion>
+
+  <Accordion title="ModuleNotFoundError: No module named 'nanobot'">
+    **Issue**: Python can't find the nanobot module.
+
+    **Solutions**:
+
+    1. **Verify installation**:
+       ```bash
+       pip list | grep nanobot
+       ```
+
+    2. **Reinstall nanobot**:
+       ```bash
+       pip uninstall nanobot-ai
+       pip install nanobot-ai
+       ```
+
+    3. **Check Python version**:
+       ```bash
+       python --version  # Must be 3.11+
+       ```
+
+    4. **Use virtual environment**:
+       ```bash
+       python -m venv venv
+       source venv/bin/activate
+       pip install nanobot-ai
+       ```
+  </Accordion>
+
+  <Accordion title="Permission denied errors">
+    **Issue**: Permission errors during installation.
+
+    **Solutions**:
+
+    1. **Install to user directory** (recommended):
+       ```bash
+       pip install --user nanobot-ai
+       ```
+
+    2. **Use virtual environment** (best practice):
+       ```bash
+       python -m venv venv
+       source venv/bin/activate
+       pip install nanobot-ai
+       ```
+
+    3. **Use sudo** (not recommended):
+       ```bash
+       sudo pip install nanobot-ai
+       ```
+
+    <Warning>
+      Avoid using `sudo pip install` as it can cause conflicts with system packages. Use virtual environments instead.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Docker: Container exits immediately">
+    **Issue**: Docker container starts but exits right away.
+
+    **Solutions**:
+
+    1. **Check logs**:
+       ```bash
+       docker compose logs nanobot-gateway
+       ```
+
+    2. **Verify config exists**:
+       ```bash
+       ls -la ~/.nanobot/config.json
+       ```
+
+    3. **Check API keys are set**:
+       ```bash
+       cat ~/.nanobot/config.json | grep apiKey
+       ```
+
+    4. **Run in foreground for debugging**:
+       ```bash
+       docker compose up nanobot-gateway
+       ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+Once installation is complete:
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Configure your first API key and start chatting
+  </Card>
+  
+  <Card title="Configuration" icon="gear" href="/configuration/overview">
+    Learn about providers, channels, and tools
+  </Card>
+  
+  <Card title="Chat Channels" icon="comments" href="/channels/overview">
+    Connect Telegram, Discord, WhatsApp, and more
+  </Card>
+  
+  <Card title="GitHub Issues" icon="life-ring" href="https://github.com/HKUDS/nanobot/issues">
+    Get help or report installation problems
+  </Card>
+</CardGroup>
+
+---
+
+<Tip>
+  **Pro tip**: Bookmark the [GitHub releases page](https://github.com/HKUDS/nanobot/releases) to stay updated on new features and bug fixes.
+</Tip>
