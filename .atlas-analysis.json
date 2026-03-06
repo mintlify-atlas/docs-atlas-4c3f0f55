@@ -1,0 +1,203 @@
+{
+  "projectType": "framework",
+  "projectName": "nanobot",
+  "projectDescription": "An ultra-lightweight personal AI assistant framework inspired by OpenClaw with 99% fewer lines of code",
+  "theme": "mint",
+  "primaryColor": "#fbd342",
+  "lightColor": "#3b73a4",
+  "darkColor": "#e4e3de",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/architecture",
+              "concepts/agent-loop",
+              "concepts/skills",
+              "concepts/tools",
+              "concepts/memory"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/overview",
+              "configuration/providers",
+              "configuration/channels",
+              "configuration/mcp",
+              "configuration/security"
+            ]
+          },
+          {
+            "group": "Chat Channels",
+            "pages": [
+              "channels/overview",
+              "channels/telegram",
+              "channels/discord",
+              "channels/whatsapp",
+              "channels/feishu",
+              "channels/mochat",
+              "channels/slack",
+              "channels/dingtalk",
+              "channels/qq",
+              "channels/email",
+              "channels/matrix"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/docker",
+              "deployment/linux-service",
+              "deployment/multiple-instances"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/heartbeat",
+              "advanced/cron",
+              "advanced/subagents",
+              "advanced/oauth-providers"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Skills",
+        "groups": [
+          {
+            "group": "Skills System",
+            "pages": [
+              "skills/overview",
+              "skills/creating-skills",
+              "skills/clawhub"
+            ]
+          },
+          {
+            "group": "Built-in Skills",
+            "pages": [
+              "skills/github",
+              "skills/weather",
+              "skills/summarize",
+              "skills/tmux",
+              "skills/memory-skill",
+              "skills/cron-skill"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "CLI Commands",
+            "pages": [
+              "api/cli/overview",
+              "api/cli/agent",
+              "api/cli/gateway",
+              "api/cli/onboard",
+              "api/cli/status",
+              "api/cli/channels",
+              "api/cli/provider"
+            ]
+          },
+          {
+            "group": "Agent API",
+            "pages": [
+              "api/agent/loop",
+              "api/agent/context",
+              "api/agent/memory",
+              "api/agent/skills"
+            ]
+          },
+          {
+            "group": "Tools",
+            "pages": [
+              "api/tools/shell",
+              "api/tools/filesystem",
+              "api/tools/web",
+              "api/tools/message",
+              "api/tools/spawn",
+              "api/tools/cron",
+              "api/tools/mcp"
+            ]
+          },
+          {
+            "group": "Configuration Schema",
+            "pages": [
+              "api/config/schema",
+              "api/config/providers",
+              "api/config/channels"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Development",
+        "groups": [
+          {
+            "group": "Contributing",
+            "pages": [
+              "development/contributing",
+              "development/architecture",
+              "development/adding-providers",
+              "development/adding-channels"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "development/project-structure",
+              "development/roadmap",
+              "development/changelog"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Ultra-lightweight ~4000 lines of core agent code",
+    "Multi-provider LLM support with automatic routing",
+    "10+ chat platform integrations (Telegram, Discord, WhatsApp, etc.)",
+    "Extensible skills system compatible with OpenClaw",
+    "Model Context Protocol (MCP) support",
+    "Built-in tools: shell, filesystem, web, message routing",
+    "Persistent memory and session management",
+    "Scheduled tasks via cron and heartbeat",
+    "Subagent spawning for parallel execution",
+    "OAuth provider support (OpenAI Codex, GitHub Copilot)",
+    "Docker and systemd deployment options",
+    "Workspace sandboxing and security controls"
+  ],
+  "publicApiSurface": [
+    "nanobot onboard - Initialize configuration",
+    "nanobot agent - Interactive chat mode",
+    "nanobot gateway - Start channel gateway server",
+    "nanobot status - Show system status",
+    "nanobot provider login - OAuth provider authentication",
+    "nanobot channels login - Channel authentication (WhatsApp QR)",
+    "nanobot channels status - Show channel status",
+    "Built-in tools: shell_exec, read_file, write_file, edit_file, list_directory",
+    "Built-in tools: web_fetch, web_search, send_message, spawn_subagent",
+    "Built-in tools: cron_add, cron_list, cron_remove",
+    "Skills: github, weather, summarize, tmux, clawhub, skill-creator, memory, cron",
+    "Config: ProvidersConfig, ChannelsConfig, ToolsConfig, AgentsConfig",
+    "Agent API: AgentLoop, ContextBuilder, Memory, SkillsLoader, SubagentExecutor",
+    "Provider registry: 15+ providers (OpenRouter, Anthropic, OpenAI, DeepSeek, etc.)",
+    "Channel adapters: Telegram, Discord, WhatsApp, Feishu, Slack, DingTalk, QQ, Email, Matrix, Mochat",
+    "MCP: stdio and HTTP transport support"
+  ]
+}
